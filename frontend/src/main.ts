@@ -6,6 +6,4 @@ import localeEsMX from '@angular/common/locales/es-MX';
 
 registerLocaleData(localeEsMX, 'es-MX');
 
-bootstrapApplication(AppComponent, appConfig).catch((err) =>
-  console.error(err)
-);
+bootstrapApplication(AppComponent, appConfig).catch((err) => console.error(err));

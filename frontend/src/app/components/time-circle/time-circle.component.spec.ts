@@ -10,14 +10,9 @@ describe('TimeCircleComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [
-        TimeCircleComponent
-      ],
-      providers: [
-        ExperienceService
-      ]
-    })
-    .compileComponents();
+      declarations: [TimeCircleComponent],
+      providers: [ExperienceService],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

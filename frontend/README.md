@@ -16,7 +16,7 @@ Run `ng build` to build the project. The build artifacts will be stored in the `
 
 ### Build and Deploy for Github Pages
 
-First you have to run 
+First you have to run
 `ng build --prod --base-href "https://<username>.github.io/my-app/"`
 
 If you don’t have angular-cli-ghpages installed globally in your system,

@@ -1,7 +1,7 @@
-import { ContentTypeBase, RichTextBlock } from "./api.interface";
-import { Technology } from "./technology.interface";
+import { ContentTypeBase, RichTextBlock } from './api.interface';
+import { Technology } from './technology.interface';
 
-export interface Freelance extends ContentTypeBase  {
+export interface Freelance extends ContentTypeBase {
   name: string;
   location: string;
   description: RichTextBlock[];

@@ -12,12 +12,7 @@
     },
     "level": {
       "type": "enumeration",
-      "enum": [
-        "BASIC",
-        "CONVERSATIONAL",
-        "PROFICIENT",
-        "NATIVE"
-      ]
+      "enum": ["BASIC", "CONVERSATIONAL", "PROFICIENT", "NATIVE"]
     }
   }
 }

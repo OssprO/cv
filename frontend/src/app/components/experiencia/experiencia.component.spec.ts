@@ -8,9 +8,8 @@ describe('ExperienciaComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ ExperienciaComponent ]
-    })
-    .compileComponents();
+      declarations: [ExperienciaComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

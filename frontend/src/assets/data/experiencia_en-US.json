@@ -32,12 +32,7 @@
       "inicio": "2017-07-01T00:00:00Z",
       "final": "2024-07-01T00:00:00Z",
       "color": "#178b76",
-      "tecnologias": [
-        "Angular",
-        "Strapi",
-        "NgRx",
-        "Patrones de Diseño"
-      ],
+      "tecnologias": ["Angular", "Strapi", "NgRx", "Patrones de Diseño"],
       "imprimible": true
     },
     {
@@ -47,10 +42,7 @@
       "inicio": "2017-04-01T00:00:00Z",
       "final": "2017-06-01T00:00:00Z",
       "color": "#004c4c",
-      "tecnologias": [
-        "SCSS",
-        "HTML5"
-      ],
+      "tecnologias": ["SCSS", "HTML5"],
       "imprimible": false
     },
     {
@@ -60,10 +52,7 @@
       "inicio": "2016-04-01T00:00:00Z",
       "final": "2016-06-01T00:00:00Z",
       "color": "#006666",
-      "tecnologias": [
-        "WordPress",
-        "SCSS"
-      ],
+      "tecnologias": ["WordPress", "SCSS"],
       "imprimible": false
     },
     {
@@ -73,10 +62,7 @@
       "inicio": "2012-03-01T00:00:00Z",
       "final": "2013-01-01T00:00:00Z",
       "color": "#008080",
-      "tecnologias": [
-        "AS3/Flex/AIR",
-        "SQLLite"
-      ],
+      "tecnologias": ["AS3/Flex/AIR", "SQLLite"],
       "imprimible": false
     },
     {
@@ -86,11 +72,7 @@
       "inicio": "2010-01-01T00:00:00Z",
       "final": "2010-07-01T00:00:00Z",
       "color": "#66b2b2",
-      "tecnologias": [
-        "Photoshop",
-        "Unity3D",
-        "C#"
-      ],
+      "tecnologias": ["Photoshop", "Unity3D", "C#"],
       "imprimible": false
     }
   ],
@@ -210,10 +192,7 @@
           "titulo": "Ideas Techo Crowdfunding",
           "inicio": "2017-01-05T00:00:00Z",
           "final": "2017-07-05T00:00:00Z",
-          "tareas": [
-            "Developed web UI.",
-            "Connected external and internal APIs."
-          ]
+          "tareas": ["Developed web UI.", "Connected external and internal APIs."]
         },
         {
           "titulo": "Ternium, Woolworth, Del Sol, Royal Canin, Waterhouse, SHCP, Merial",
@@ -239,12 +218,7 @@
       "inicio": "2013-09-01T00:00:00Z",
       "final": "2018-02-28T00:00:00Z",
       "color": "#005b96",
-      "tecnologias": [
-        "Ionic",
-        "WordPress",
-        "AngularJS",
-        "Tizen OS"
-      ],
+      "tecnologias": ["Ionic", "WordPress", "AngularJS", "Tizen OS"],
       "imprimible": true
     },
     {
@@ -275,12 +249,7 @@
       "inicio": "2010-10-01T00:00:00Z",
       "final": "2013-08-01T00:00:00Z",
       "color": "#6497b1",
-      "tecnologias": [
-        "AS3/Flex/AIR",
-        "Swift",
-        "SVN",
-        "Arduino"
-      ],
+      "tecnologias": ["AS3/Flex/AIR", "Swift", "SVN", "Arduino"],
       "imprimible": true
     },
     {
@@ -291,11 +260,7 @@
       "inicio": "2010-01-01T00:00:00Z",
       "final": "2010-09-01T00:00:00Z",
       "color": "#b3cde0",
-      "tecnologias": [
-        "PHP",
-        "HTML",
-        "CSS"
-      ],
+      "tecnologias": ["PHP", "HTML", "CSS"],
       "imprimible": false
     },
     {
@@ -306,11 +271,7 @@
       "inicio": "2007-11-01T00:00:00Z",
       "final": "2008-11-01T00:00:00Z",
       "color": "#4b86b4",
-      "tecnologias": [
-        "AS3/Flex/AIR",
-        "Illustrator",
-        "Photoshop"
-      ],
+      "tecnologias": ["AS3/Flex/AIR", "Illustrator", "Photoshop"],
       "imprimible": false
     }
   ]

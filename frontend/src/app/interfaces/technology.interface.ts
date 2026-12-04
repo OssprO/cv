@@ -1,6 +1,6 @@
-import { ContentTypeBase } from "./api.interface";
+import { ContentTypeBase } from './api.interface';
 
 export interface Technology extends ContentTypeBase {
-    name: string;
-    slug: string;
+  name: string;
+  slug: string;
 }

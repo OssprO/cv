@@ -6,16 +6,13 @@ import { Freelance } from '../../interfaces/freelance.interface';
 import { CommonModule } from '@angular/common';
 
 @Component({
-    selector: 'cv-time-circle',
-    templateUrl: './time-circle.component.html',
-    styleUrls: ['./time-circle.component.scss'],
-    standalone: true,
-    imports: [
-      CommonModule
-    ]
+  selector: 'cv-time-circle',
+  templateUrl: './time-circle.component.html',
+  styleUrls: ['./time-circle.component.scss'],
+  standalone: true,
+  imports: [CommonModule],
 })
 export class TimeCircleComponent implements OnInit, AfterContentInit {
-
   @Input()
   public education: Education[];
   @Input()
@@ -43,13 +40,13 @@ export class TimeCircleComponent implements OnInit, AfterContentInit {
 
   ngAfterContentInit(): void {
     for (const f of this.freelances) {
-      this.drawArc( this.RADIO * 0.525, this.RADIO * 0.075, f.color, f.start, f.end );
+      this.drawArc(this.RADIO * 0.525, this.RADIO * 0.075, f.color, f.start, f.end);
     }
     for (const e of this.education) {
-      this.drawArc( this.RADIO * 0.65, this.RADIO * 0.075, e.color, e.start, e.end );
+      this.drawArc(this.RADIO * 0.65, this.RADIO * 0.075, e.color, e.start, e.end);
     }
     for (const j of this.jobs) {
-      this.drawArc( this.RADIO * 0.82, this.RADIO * 0.15, j.color, j.start, j.end );
+      this.drawArc(this.RADIO * 0.82, this.RADIO * 0.15, j.color, j.start, j.end);
     }
   }
 
@@ -60,22 +57,22 @@ export class TimeCircleComponent implements OnInit, AfterContentInit {
 
     const lineLong = this.RADIO / 1.5;
 
-    for ( let i = 0; i <= difYears; i++ ) {
-      const angle = Mathematical.radians((gradosYear * i) + this.ADJUSTMENT);
+    for (let i = 0; i <= difYears; i++) {
+      const angle = Mathematical.radians(gradosYear * i + this.ADJUSTMENT);
       this.timeCircleContext.lineWidth = 3;
       this.timeCircleContext.beginPath();
 
-      const x1 = (this.CANVAS_SIZE / 2) + Math.cos(angle) * (this.RADIO);
-      const y1 = (this.CANVAS_SIZE / 2) + Math.sin(angle) * (this.RADIO);
-      const x2 = (this.CANVAS_SIZE / 2) + Math.cos(angle) * (this.RADIO - (lineLong));
-      const y2 = (this.CANVAS_SIZE / 2) + Math.sin(angle) * (this.RADIO - (lineLong));
+      const x1 = this.CANVAS_SIZE / 2 + Math.cos(angle) * this.RADIO;
+      const y1 = this.CANVAS_SIZE / 2 + Math.sin(angle) * this.RADIO;
+      const x2 = this.CANVAS_SIZE / 2 + Math.cos(angle) * (this.RADIO - lineLong);
+      const y2 = this.CANVAS_SIZE / 2 + Math.sin(angle) * (this.RADIO - lineLong);
 
       this.timeCircleContext.moveTo(x1, y1);
       this.timeCircleContext.lineTo(x2, y2);
       this.timeCircleContext.strokeStyle = '#ededed';
       this.timeCircleContext.stroke();
 
-      if (currentYear%2 === 1) {
+      if (currentYear % 2 === 1) {
         this.timeCircleContext.save();
         this.timeCircleContext.font = '400 20px Open Sans';
         this.timeCircleContext.fillStyle = '#333333';
@@ -90,7 +87,7 @@ export class TimeCircleComponent implements OnInit, AfterContentInit {
     }
   }
 
-  private drawArc( radio, grueso, color, inicio, final) {
+  private drawArc(radio, grueso, color, inicio, final) {
     const difYears = this.finalYear - this.initialYear + 1;
     const gradosYear = this.GRADOS_APERTURA / difYears;
     const gradosMonth = gradosYear / 12;
@@ -99,13 +96,15 @@ export class TimeCircleComponent implements OnInit, AfterContentInit {
     const finalDate = new Date(final);
 
     const initialAngle = Mathematical.radians(
-      gradosYear * (
-        inicioDate.getFullYear() - this.initialYear
-      ) + gradosMonth * ( inicioDate.getMonth() ) + this.ADJUSTMENT);
-    const finalAngle =  Mathematical.radians(
-      gradosYear * (
-        finalDate.getFullYear() - this.initialYear
-      ) + gradosMonth * ( finalDate.getMonth() ) + this.ADJUSTMENT);
+      gradosYear * (inicioDate.getFullYear() - this.initialYear) +
+        gradosMonth * inicioDate.getMonth() +
+        this.ADJUSTMENT,
+    );
+    const finalAngle = Mathematical.radians(
+      gradosYear * (finalDate.getFullYear() - this.initialYear) +
+        gradosMonth * finalDate.getMonth() +
+        this.ADJUSTMENT,
+    );
 
     this.timeCircleContext.lineWidth = grueso;
     this.timeCircleContext.beginPath();
@@ -115,7 +114,8 @@ export class TimeCircleComponent implements OnInit, AfterContentInit {
       radio,
       initialAngle,
       finalAngle,
-      false);
+      false,
+    );
     this.timeCircleContext.strokeStyle = color;
     this.timeCircleContext.stroke();
   }

@@ -10,26 +10,17 @@ import { TimeCircleComponent } from './components/time-circle/time-circle.compon
 import { SkillsService } from './services/skills.service';
 
 @Component({
-    selector: 'cv-root',
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
-    standalone: true,
-    imports: [
-      CommonModule,
-      RouterModule,
-      TranslateModule,
-      TimeCircleComponent
-    ]
+  selector: 'cv-root',
+  templateUrl: './app.component.html',
+  styleUrls: ['./app.component.scss'],
+  standalone: true,
+  imports: [CommonModule, RouterModule, TranslateModule, TimeCircleComponent],
 })
 export class AppComponent {
-
   public cvInfo$: Observable<any>;
   public edad: number = Math.floor(
-    (
-      new Date().getTime() - new Date('1987-03-05').getTime()
-    )/(
-      1000 * 60 * 60 * 24 * 365.25
-    ));
+    (new Date().getTime() - new Date('1987-03-05').getTime()) / (1000 * 60 * 60 * 24 * 365.25),
+  );
 
   public locale: string;
 
@@ -37,7 +28,7 @@ export class AppComponent {
     private skillsService: SkillsService,
     private experienceService: ExperienceService,
     private profileService: ProfileService,
-    private translate: TranslateService
+    private translate: TranslateService,
   ) {
     this.locale = 'es-MX';
     this.cvInfo$ = this.translate.onLangChange.pipe(
@@ -47,21 +38,25 @@ export class AppComponent {
         return forkJoin({
           profile: this.profileService.getProfile(currentLang),
           jobs: this.experienceService.getJobs(currentLang).pipe(
-            map((jobs) => jobs.map(job => ({
-              ...job,
-              end: job.end ? job.end : new Date().toISOString()
-            })))
+            map((jobs) =>
+              jobs.map((job) => ({
+                ...job,
+                end: job.end ? job.end : new Date().toISOString(),
+              })),
+            ),
           ),
           freelances: this.experienceService.getFreelances(currentLang).pipe(
-            map((freelances) => freelances.map(freelance => ({
-              ...freelance,
-              end: freelance.end ? freelance.end : new Date().toISOString()
-            })))
+            map((freelances) =>
+              freelances.map((freelance) => ({
+                ...freelance,
+                end: freelance.end ? freelance.end : new Date().toISOString(),
+              })),
+            ),
           ),
           education: this.experienceService.getEducacion(currentLang),
-          skills: this.skillsService.getSkills(currentLang)
+          skills: this.skillsService.getSkills(currentLang),
         });
-      })
+      }),
     );
     this.translate.use('es-MX');
   }

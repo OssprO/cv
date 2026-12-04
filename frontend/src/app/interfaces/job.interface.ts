@@ -1,5 +1,5 @@
-import { ContentTypeBase, RichTextBlock } from "./api.interface";
-import { Technology } from "./technology.interface";
+import { ContentTypeBase, RichTextBlock } from './api.interface';
+import { Technology } from './technology.interface';
 
 export interface Project {
   id?: number;
@@ -16,7 +16,7 @@ export interface Job extends ContentTypeBase {
   description: string;
   start: string;
   end: string;
-  color: string,
+  color: string;
   technologies: Technology[];
   printable: boolean;
   projects?: Project[];

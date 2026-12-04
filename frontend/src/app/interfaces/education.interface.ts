@@ -1,4 +1,4 @@
-import { ContentTypeBase } from "./api.interface";
+import { ContentTypeBase } from './api.interface';
 
 export interface Education extends ContentTypeBase {
   school: string;

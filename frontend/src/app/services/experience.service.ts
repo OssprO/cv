@@ -9,13 +9,13 @@ import { environment } from '../../environments/environment';
 import { APIResponse } from '../interfaces/api.interface';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ExperienceService {
   constructor(private httpClient: HttpClient) {}
 
   public getJobs(language: string): Observable<Job[]> {
-    return this.apiCall(language, 'jobs', ['projects','technologies']);
+    return this.apiCall(language, 'jobs', ['projects', 'technologies']);
   }
 
   public getEducacion(language: string): Observable<Education[]> {
@@ -27,26 +27,20 @@ export class ExperienceService {
   }
 
   private apiCall(language: string, api: string, populate?: string[]): Observable<any> {
-    let params = new HttpParams()
-      .set('locale', language)
-      .set('sort', 'end:desc');
+    let params = new HttpParams().set('locale', language).set('sort', 'end:desc');
     if (populate) {
-      for (let i = 0; i < populate.length; i++){
+      for (let i = 0; i < populate.length; i++) {
         params = params.append(`populate[${i}]`, populate[i]);
-      } 
+      }
     }
-    return this.httpClient.get<APIResponse<any>>(
-      `${environment.apiUrl}/${api}`, 
-      { params }
-    ).pipe(
+    return this.httpClient.get<APIResponse<any>>(`${environment.apiUrl}/${api}`, { params }).pipe(
       shareReplay(),
-      catchError(err => {
+      catchError((err) => {
         const message = `Could not load \"${api}\" API`;
         console.error(message, err);
         return throwError(() => new Error(err));
       }),
-      map(response => response.data)
+      map((response) => response.data),
     );
   }
-
 }

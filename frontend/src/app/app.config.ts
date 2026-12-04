@@ -14,15 +14,17 @@ export const appConfig: ApplicationConfig = {
     provideRouter(appRoutes),
     provideAnimations(),
     provideHttpClient(),
-    importProvidersFrom(TranslateModule.forRoot({
-      defaultLanguage: 'es-MX',
-      loader: {
-        provide: TranslateLoader,
-        useFactory: HttpLoaderFactory,
-        deps: [HttpClient]
-      }
-    })),
-    { provide: LOCALE_ID, useValue: 'es-MX' }
+    importProvidersFrom(
+      TranslateModule.forRoot({
+        defaultLanguage: 'es-MX',
+        loader: {
+          provide: TranslateLoader,
+          useFactory: HttpLoaderFactory,
+          deps: [HttpClient],
+        },
+      }),
+    ),
+    { provide: LOCALE_ID, useValue: 'es-MX' },
   ],
 };
 
