@@ -1,17 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { forkJoin, map, Observable } from 'rxjs';
 
-import { Cv } from '../interfaces/cv.interface';
-import { Education } from '../interfaces/education.interface';
-import { Freelance } from '../interfaces/freelance.interface';
-import { Job } from '../interfaces/job.interface';
-import { Profile, Skill } from '../interfaces/profile.inteface';
+import { Cv, Education, Freelance, Job, Ongoing, Period, Profile, SkillGroup } from './cv.models';
 import { StrapiClient } from './strapi.client';
 
 const NEWEST_FIRST = 'end:desc';
 
 /** A period without an end is still going on: it ends today. */
-function endingToday<T extends { end: string }>(periods: T[]): T[] {
+function endingToday<T extends Period>(periods: readonly T[]): Ongoing<T>[] {
   const today = new Date().toISOString();
   return periods.map((period) => ({ ...period, end: period.end || today }));
 }
@@ -30,8 +26,10 @@ export class CvApi {
       freelances: this.strapi
         .get<Freelance[]>('freelances', locale, { sort: NEWEST_FIRST, populate: ['technologies'] })
         .pipe(map(endingToday)),
-      education: this.strapi.get<Education[]>('educations', locale, { sort: NEWEST_FIRST }),
-      skills: this.strapi.get<Skill[]>('skills', locale, { populate: 'skills.skills' }),
+      education: this.strapi
+        .get<Education[]>('educations', locale, { sort: NEWEST_FIRST })
+        .pipe(map(endingToday)),
+      skills: this.strapi.get<SkillGroup[]>('skills', locale, { populate: 'skills.skills' }),
     });
   }
 }

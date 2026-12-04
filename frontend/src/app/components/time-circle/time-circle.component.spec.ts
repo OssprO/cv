@@ -1,7 +1,8 @@
 import { ErrorHandler } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Period, TimeCircleComponent } from './time-circle.component';
+import { Period } from '../../data/cv.models';
+import { TimeCircleComponent } from './time-circle.component';
 
 // jsdom has no canvas: getContext() returns null. A stub records the drawing calls.
 function stubCanvasContext() {

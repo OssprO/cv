@@ -5,7 +5,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 import { TimeCircleComponent } from './components/time-circle/time-circle.component';
 import { CvApi } from './data/cv.api';
-import { Cv } from './interfaces/cv.interface';
+import { Cv } from './data/cv.models';
 
 const SPANISH = 'es-MX';
 const ENGLISH = 'en-US';

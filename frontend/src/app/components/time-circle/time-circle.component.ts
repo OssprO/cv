@@ -1,11 +1,6 @@
 import { afterRenderEffect, Component, ElementRef, input, viewChild } from '@angular/core';
 
-/** A stretch of time drawn as an arc: a job, a freelance or a school. */
-export interface Period {
-  color: string;
-  start: string;
-  end: string;
-}
+import { Period } from '../../data/cv.models';
 
 const GRADOS_APERTURA = 330;
 const CANVAS_SIZE = 800;
@@ -92,6 +87,10 @@ export class TimeCircleComponent {
     grueso: number,
     period: Period,
   ): void {
+    // Strapi lets these be empty; there is nothing to draw without them.
+    if (!period.start || !period.end || !period.color) {
+      return;
+    }
     context.lineWidth = grueso;
     context.beginPath();
     context.arc(CENTER, CENTER, radio, this.angleOf(period.start), this.angleOf(period.end), false);
