@@ -20,7 +20,7 @@ pnpm install
 cp backend/.env.example backend/.env   # genera los secretos como indica el archivo
 pnpm db:up                             # Postgres 18 en localhost:5434
 pnpm db:restore <ruta al dump>         # opcional: carga un respaldo (pg_dump, formato custom)
-pnpm dev                               # API en :1337 (admin en /admin) y web en :5137
+pnpm dev                               # API en :1337 (admin en /admin) y web en :5137, que pasa /api a la API
 ```
 
 ## Comandos
