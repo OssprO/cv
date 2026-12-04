@@ -9,7 +9,7 @@ const NEWEST_FIRST = 'end:desc';
 /** A period without an end is still going on: it ends today. */
 function endingToday<T extends Period>(periods: readonly T[]): Ongoing<T>[] {
   const today = new Date().toISOString();
-  return periods.map((period) => ({ ...period, end: period.end || today }));
+  return periods.map((period) => ({ ...period, end: period.end ?? today }));
 }
 
 /** Loads everything the CV page shows, in one language. */

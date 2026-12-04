@@ -183,7 +183,7 @@
                     </div>
                   </div>
                 }
-                @if (skill.percentage == 0) {
+                @if (skill.percentage === 0) {
                   <p class="text-lvl3">{{ skill.name }}</p>
                 }
                 @for (subskill of skill.skills; track subskill) {

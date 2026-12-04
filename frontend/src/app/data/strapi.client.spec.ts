@@ -17,7 +17,9 @@ describe('StrapiClient', () => {
     strapi = TestBed.inject(StrapiClient);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+  });
 
   it('calls the API on the same origin and unwraps the data', async () => {
     const answer = firstValueFrom(strapi.get<string[]>('jobs', 'es-MX'));

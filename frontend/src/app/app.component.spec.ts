@@ -32,7 +32,7 @@ function answerCv(http: HttpTestingController, lang: string, name: string): void
 }
 
 function shownName(fixture: ComponentFixture<AppComponent>): string | undefined {
-  return (fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent?.trim();
+  return (fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent.trim();
 }
 
 describe('AppComponent', () => {
@@ -55,7 +55,9 @@ describe('AppComponent', () => {
     fixture = TestBed.createComponent(AppComponent);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+  });
 
   it('asks Strapi for exactly what the page shows', () => {
     TestBed.tick();
@@ -66,7 +68,7 @@ describe('AppComponent', () => {
         const params = request.params
           .keys()
           .flatMap((key) => (request.params.getAll(key) ?? []).map((value) => `${key}=${value}`));
-        return `${request.method} ${request.url.split('/').pop()}?${params.sort().join('&')}`;
+        return `${request.method} ${request.url.split('/').pop() ?? ''}?${params.sort().join('&')}`;
       })
       .sort();
 
@@ -78,7 +80,9 @@ describe('AppComponent', () => {
       'GET profile?locale=es-MX&populate[0]=social&populate[1]=languages',
       'GET skills?locale=es-MX&populate=skills.skills',
     ]);
-    http.match(() => true).forEach((request) => request.flush({ data: [] }));
+    for (const request of http.match(() => true)) {
+      request.flush({ data: [] });
+    }
   });
 
   it('loads and shows the CV in Spanish', async () => {
