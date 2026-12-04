@@ -34,6 +34,17 @@ pnpm dev                               # API en :1337 (admin en /admin) y web en
 | `pnpm db:up`/`down` | Levanta o detiene el Postgres de desarrollo           |
 | `pnpm db:restore`   | Reemplaza la base de desarrollo con un dump           |
 
+## Actualizar Angular
+
+Una versión mayor a la vez, desde `frontend/` y con el árbol limpio:
+
+```bash
+cd frontend
+pnpm_config_filter=@cv/frontend pnpm exec ng update @angular/core@N @angular/cli@N
+```
+
+`pnpm_config_filter` es necesario: en un workspace, `pnpm list` (pnpm 11) devuelve primero la raíz y la CLI de Angular solo lee ese primer proyecto, así que sin el filtro responde «Package '@angular/core' is not a dependency» y no actualiza nada. Revisa después que TypeScript quede en el rango que pide `@angular/compiler-cli`.
+
 ## Convenciones
 
 - Commits con [Conventional Commits](https://www.conventionalcommits.org/) (commitlint lo revisa en cada commit).
