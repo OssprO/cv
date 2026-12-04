@@ -45,4 +45,6 @@ Thumbs.db
 # env
 .env
 .env.*
-/src/environments/environment.ts
+
+# macOS metadata
+._*
