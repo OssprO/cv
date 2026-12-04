@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { ExperienceService } from './services/experience.service';
 import { ProfileService } from './services/profile.service';
 import { forkJoin, Observable } from 'rxjs';
@@ -18,6 +18,11 @@ import { SkillsService } from './services/skills.service';
   imports: [CommonModule, RouterModule, TranslatePipe, TimeCircleComponent],
 })
 export class AppComponent {
+  private skillsService = inject(SkillsService);
+  private experienceService = inject(ExperienceService);
+  private profileService = inject(ProfileService);
+  private translate = inject(TranslateService);
+
   public cvInfo$: Observable<any>;
   public edad: number = Math.floor(
     (new Date().getTime() - new Date('1987-03-05').getTime()) / (1000 * 60 * 60 * 24 * 365.25),
@@ -25,12 +30,7 @@ export class AppComponent {
 
   public locale: string;
 
-  constructor(
-    private skillsService: SkillsService,
-    private experienceService: ExperienceService,
-    private profileService: ProfileService,
-    private translate: TranslateService,
-  ) {
+  constructor() {
     this.locale = 'es-MX';
     this.cvInfo$ = this.translate.onLangChange.pipe(
       switchMap((langChangeEvent: LangChangeEvent) => {
