@@ -80,7 +80,7 @@ describe('AppComponent', () => {
     expect(shownName(fixture)).toBe('Nombre');
   });
 
-  it('dates and links the CV on screen in its own language while the other one loads', async () => {
+  it('links the PDF of the CV on screen, not of the language still loading', async () => {
     const pdfLink = () =>
       (fixture.nativeElement as HTMLElement).querySelector('a[download]')?.getAttribute('href');
     TestBed.tick();

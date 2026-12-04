@@ -75,6 +75,19 @@ describe('TimeCircleComponent', () => {
     expect(context.arc).toHaveBeenCalledTimes(1);
   });
 
+  it('skips a period without a start or a color', async () => {
+    const context = stubCanvasContext();
+    const fixture = TestBed.createComponent(TimeCircleComponent);
+    setPeriods(fixture, {
+      jobs: [period, { ...period, start: null }],
+      education: [{ ...period, color: null }],
+    });
+
+    await fixture.whenStable();
+
+    expect(context.arc).toHaveBeenCalledTimes(1);
+  });
+
   it('draws nothing when the browser gives no 2D context', async () => {
     // Errors in render effects go to the ErrorHandler, not to the test.
     const handleError = vi.fn();
