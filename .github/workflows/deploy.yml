@@ -1,9 +1,8 @@
 name: Deploy CV API to Google Cloud
 
+# Paused: the API moves to a container on the VPS (OssprO/cv monorepo, backend/).
+# Only runs by hand from the Actions tab.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
