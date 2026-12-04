@@ -1,16 +1,24 @@
-import { Component, OnInit, ViewChild, ElementRef, Input, AfterContentInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  ElementRef,
+  Input,
+  AfterContentInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Mathematical } from '../../classes/mathematical';
 import { Education } from '../../interfaces/education.interface';
 import { Job } from '../../interfaces/job.interface';
 import { Freelance } from '../../interfaces/freelance.interface';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'cv-time-circle',
   templateUrl: './time-circle.component.html',
   styleUrls: ['./time-circle.component.scss'],
   standalone: true,
-  imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [],
 })
 export class TimeCircleComponent implements OnInit, AfterContentInit {
   @Input()

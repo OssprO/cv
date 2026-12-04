@@ -1,18 +1,20 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
+    "strict": false,
     "importHelpers": true,
     "esModuleInterop": true,
     "module": "es2020",
     "outDir": "./dist/out-tsc",
     "sourceMap": true,
     "declaration": false,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "experimentalDecorators": true,
     "target": "ES2022",
     "types": [],
-    "typeRoots": ["node_modules/@types"],
-    "lib": ["ES2022", "dom"],
     "useDefineForClassFields": false
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": false
   }
 }

@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ExperienceService } from './services/experience.service';
 import { ProfileService } from './services/profile.service';
 import { forkJoin, Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
-import { LangChangeEvent, TranslateModule, TranslateService } from '@ngx-translate/core';
+import { LangChangeEvent, TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TimeCircleComponent } from './components/time-circle/time-circle.component';
@@ -14,7 +14,8 @@ import { SkillsService } from './services/skills.service';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: true,
-  imports: [CommonModule, RouterModule, TranslateModule, TimeCircleComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [CommonModule, RouterModule, TranslatePipe, TimeCircleComponent],
 })
 export class AppComponent {
   public cvInfo$: Observable<any>;
@@ -62,7 +63,7 @@ export class AppComponent {
   }
 
   public toggleLanguage(): void {
-    if (this.translate.currentLang === 'en-US') {
+    if (this.translate.getCurrentLang() === 'en-US') {
       this.translate.use('es-MX');
     } else {
       this.translate.use('en-US');
