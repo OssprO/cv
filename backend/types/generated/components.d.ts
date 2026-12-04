@@ -8,9 +8,7 @@ export interface ProfileLanguages extends Struct.ComponentSchema {
   };
   attributes: {
     language: Schema.Attribute.String;
-    level: Schema.Attribute.Enumeration<
-      ['BASIC', 'CONVERSATIONAL', 'PROFICIENT', 'NATIVE']
-    >;
+    level: Schema.Attribute.Enumeration<['BASIC', 'CONVERSATIONAL', 'PROFICIENT', 'NATIVE']>;
   };
 }
 
