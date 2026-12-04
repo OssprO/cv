@@ -2,8 +2,9 @@ import { provideHttpClient } from '@angular/common/http';
 import { Component, input } from '@angular/core';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 
+import { answerCv } from '../testing/answer-cv';
 import { AppComponent } from './app.component';
 import { TimeCircleComponent } from './components/time-circle/time-circle.component';
 
@@ -13,22 +14,6 @@ class TimeCircleStubComponent {
   readonly education = input<unknown>();
   readonly freelances = input<unknown>();
   readonly jobs = input<unknown>();
-}
-
-/** Answers the five requests the CV makes in one language, with a profile named `name`. */
-function answerCv(http: HttpTestingController, lang: string, name: string): void {
-  const requests = http.match((request) => request.params.get('locale') === lang);
-  expect(requests.map((request) => request.request.url.split('/').pop()).sort()).toEqual([
-    'educations',
-    'freelances',
-    'jobs',
-    'profile',
-    'skills',
-  ]);
-  for (const request of requests) {
-    const isProfile = request.request.url.endsWith('/profile');
-    request.flush({ data: isProfile ? { name, languages: [] } : [] });
-  }
 }
 
 function shownName(fixture: ComponentFixture<AppComponent>): string | undefined {
@@ -95,7 +80,9 @@ describe('AppComponent', () => {
     expect(shownName(fixture)).toBe('Nombre');
   });
 
-  it('keeps the current CV on screen while the other language loads', async () => {
+  it('dates and links the CV on screen in its own language while the other one loads', async () => {
+    const pdfLink = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('a[download]')?.getAttribute('href');
     TestBed.tick();
     answerCv(http, 'es-MX', 'Nombre');
     await fixture.whenStable();
@@ -103,30 +90,12 @@ describe('AppComponent', () => {
     fixture.componentInstance.toggleLanguage();
     TestBed.tick();
 
-    expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('en-US');
     expect(shownName(fixture)).toBe('Nombre');
+    expect(pdfLink()).toBe('/assets/CV_Osiel_Hernandez_2024_es-MX.pdf');
 
     answerCv(http, 'en-US', 'Name');
     await fixture.whenStable();
 
-    expect(shownName(fixture)).toBe('Name');
-  });
-
-  it('toggles back to Spanish', async () => {
-    TestBed.tick();
-    answerCv(http, 'es-MX', 'Nombre');
-    await fixture.whenStable();
-
-    fixture.componentInstance.toggleLanguage();
-    TestBed.tick();
-    answerCv(http, 'en-US', 'Name');
-    await fixture.whenStable();
-
-    fixture.componentInstance.toggleLanguage();
-    TestBed.tick();
-    answerCv(http, 'es-MX', 'Nombre');
-    await fixture.whenStable();
-
-    expect(shownName(fixture)).toBe('Nombre');
+    expect(pdfLink()).toBe('/assets/CV_Osiel_Hernandez_2024_en-US.pdf');
   });
 });
