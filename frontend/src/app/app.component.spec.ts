@@ -57,6 +57,30 @@ describe('AppComponent', () => {
 
   afterEach(() => http.verify());
 
+  it('asks Strapi for exactly what the page shows', () => {
+    TestBed.tick();
+
+    const queries = http
+      .match(() => true)
+      .map(({ request }) => {
+        const params = request.params
+          .keys()
+          .flatMap((key) => (request.params.getAll(key) ?? []).map((value) => `${key}=${value}`));
+        return `${request.method} ${request.url.split('/').pop()}?${params.sort().join('&')}`;
+      })
+      .sort();
+
+    // Without a populate, Strapi leaves the relation out of the answer, silently.
+    expect(queries).toEqual([
+      'GET educations?locale=es-MX&sort=end:desc',
+      'GET freelances?locale=es-MX&populate[0]=technologies&sort=end:desc',
+      'GET jobs?locale=es-MX&populate[0]=projects&populate[1]=technologies&sort=end:desc',
+      'GET profile?locale=es-MX&populate[0]=social&populate[1]=languages',
+      'GET skills?locale=es-MX&populate=skills.skills',
+    ]);
+    http.match(() => true).forEach((request) => request.flush({ data: [] }));
+  });
+
   it('loads and shows the CV in Spanish', async () => {
     TestBed.tick();
     expect(shownName(fixture)).toBeUndefined();
