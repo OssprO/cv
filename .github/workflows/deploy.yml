@@ -1,10 +1,9 @@
 name: Deploy CV to GitHub Pages
 
+# Paused while the project moves to the cv.osspro.site VPS (monorepo, deploy from main).
+# Only runs by hand from the Actions tab.
 on:
-  push:
-    branches:
-      - develop
-  workflow_dispatch:  # Allows manual triggering
+  workflow_dispatch:
 
 # Sets permissions of the GITHUB_TOKEN
 permissions:
@@ -34,10 +33,7 @@ jobs:
         run: npm ci
 
       - name: Build
-        env:
-          API_TOKEN: ${{ secrets.API_TOKEN }}
         run: |
-          sed -i "s/__API_TOKEN__/$API_TOKEN/g" src/environments/environment.prod.ts
           npm run build -- --configuration=production --base-href="https://osspro.github.io/${{ github.event.repository.name }}/"
 
       - name: Setup Pages
