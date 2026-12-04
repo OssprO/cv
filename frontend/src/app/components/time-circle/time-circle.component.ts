@@ -1,130 +1,110 @@
-import {
-  Component,
-  OnInit,
-  ViewChild,
-  ElementRef,
-  Input,
-  AfterContentInit,
-  ChangeDetectionStrategy,
-} from '@angular/core';
+import { afterRenderEffect, Component, ElementRef, input, viewChild } from '@angular/core';
+
 import { Mathematical } from '../../classes/mathematical';
-import { Education } from '../../interfaces/education.interface';
-import { Job } from '../../interfaces/job.interface';
-import { Freelance } from '../../interfaces/freelance.interface';
+
+/** A stretch of time drawn as an arc: a job, a freelance or a school. */
+export interface Period {
+  color: string;
+  start: string;
+  end: string;
+}
+
+const GRADOS_APERTURA = 330;
+const CANVAS_SIZE = 800;
+const CENTER = CANVAS_SIZE / 2;
+const RADIO = CANVAS_SIZE / 2.075;
+const ADJUSTMENT = -40;
+const INITIAL_YEAR = 2005;
 
 @Component({
   selector: 'cv-time-circle',
   templateUrl: './time-circle.component.html',
-  styleUrls: ['./time-circle.component.scss'],
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [],
+  styleUrl: './time-circle.component.scss',
 })
-export class TimeCircleComponent implements OnInit, AfterContentInit {
-  @Input()
-  public education: Education[];
-  @Input()
-  public jobs: Job[];
-  @Input()
-  public freelances: Freelance[];
+export class TimeCircleComponent {
+  readonly education = input.required<readonly Period[]>();
+  readonly jobs = input.required<readonly Period[]>();
+  readonly freelances = input.required<readonly Period[]>();
 
-  @ViewChild('TimeCircle', { static: true }) timeCircle: ElementRef;
-  private timeCircleContext: CanvasRenderingContext2D;
+  private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('timeCircle');
 
-  private GRADOS_APERTURA = 330;
-  private CANVAS_SIZE = 800;
-  private RADIO = this.CANVAS_SIZE / 2.075;
-  private ADJUSTMENT = -40;
+  private readonly finalYear = new Date().getFullYear();
+  private readonly gradosYear = GRADOS_APERTURA / (this.finalYear - INITIAL_YEAR + 1);
 
-  protected initialYear = 2005;
-  protected finalYear = new Date().getFullYear();
-  protected difYears: number;
-  protected gradosYear: number;
-
-  ngOnInit() {
-    this.timeCircleContext = (this.timeCircle.nativeElement as HTMLCanvasElement).getContext('2d');
-    this.drawYearLines();
+  constructor() {
+    // Draws the whole circle again whenever the periods change (e.g. another language).
+    afterRenderEffect({
+      write: () => {
+        const context = this.canvas().nativeElement.getContext('2d');
+        if (!context) {
+          return;
+        }
+        context.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
+        this.drawYearLines(context);
+        for (const f of this.freelances()) {
+          this.drawArc(context, RADIO * 0.525, RADIO * 0.075, f);
+        }
+        for (const e of this.education()) {
+          this.drawArc(context, RADIO * 0.65, RADIO * 0.075, e);
+        }
+        for (const j of this.jobs()) {
+          this.drawArc(context, RADIO * 0.82, RADIO * 0.15, j);
+        }
+      },
+    });
   }
 
-  ngAfterContentInit(): void {
-    for (const f of this.freelances) {
-      this.drawArc(this.RADIO * 0.525, this.RADIO * 0.075, f.color, f.start, f.end);
-    }
-    for (const e of this.education) {
-      this.drawArc(this.RADIO * 0.65, this.RADIO * 0.075, e.color, e.start, e.end);
-    }
-    for (const j of this.jobs) {
-      this.drawArc(this.RADIO * 0.82, this.RADIO * 0.15, j.color, j.start, j.end);
-    }
-  }
+  private drawYearLines(context: CanvasRenderingContext2D): void {
+    const years = this.finalYear - INITIAL_YEAR + 1;
+    const lineLong = RADIO / 1.5;
 
-  private drawYearLines() {
-    const difYears = this.finalYear - this.initialYear + 1;
-    const gradosYear = this.GRADOS_APERTURA / difYears;
-    let currentYear = this.initialYear;
+    for (let i = 0; i <= years; i++) {
+      const year = INITIAL_YEAR + i;
+      const angle = Mathematical.radians(this.gradosYear * i + ADJUSTMENT);
+      const x1 = CENTER + Math.cos(angle) * RADIO;
+      const y1 = CENTER + Math.sin(angle) * RADIO;
+      const x2 = CENTER + Math.cos(angle) * (RADIO - lineLong);
+      const y2 = CENTER + Math.sin(angle) * (RADIO - lineLong);
 
-    const lineLong = this.RADIO / 1.5;
+      context.lineWidth = 3;
+      context.beginPath();
+      context.moveTo(x1, y1);
+      context.lineTo(x2, y2);
+      context.strokeStyle = '#ededed';
+      context.stroke();
 
-    for (let i = 0; i <= difYears; i++) {
-      const angle = Mathematical.radians(gradosYear * i + this.ADJUSTMENT);
-      this.timeCircleContext.lineWidth = 3;
-      this.timeCircleContext.beginPath();
-
-      const x1 = this.CANVAS_SIZE / 2 + Math.cos(angle) * this.RADIO;
-      const y1 = this.CANVAS_SIZE / 2 + Math.sin(angle) * this.RADIO;
-      const x2 = this.CANVAS_SIZE / 2 + Math.cos(angle) * (this.RADIO - lineLong);
-      const y2 = this.CANVAS_SIZE / 2 + Math.sin(angle) * (this.RADIO - lineLong);
-
-      this.timeCircleContext.moveTo(x1, y1);
-      this.timeCircleContext.lineTo(x2, y2);
-      this.timeCircleContext.strokeStyle = '#ededed';
-      this.timeCircleContext.stroke();
-
-      if (currentYear % 2 === 1) {
-        this.timeCircleContext.save();
-        this.timeCircleContext.font = '400 20px Open Sans';
-        this.timeCircleContext.fillStyle = '#333333';
-        this.timeCircleContext.textAlign = 'center';
-        this.timeCircleContext.translate(x1, y1);
-        this.timeCircleContext.rotate(angle);
-        this.timeCircleContext.fillText(currentYear.toString(), -8, -8);
-        this.timeCircleContext.restore();
+      if (year % 2 === 1) {
+        context.save();
+        context.font = '400 20px Open Sans';
+        context.fillStyle = '#333333';
+        context.textAlign = 'center';
+        context.translate(x1, y1);
+        context.rotate(angle);
+        context.fillText(year.toString(), -8, -8);
+        context.restore();
       }
-
-      currentYear++;
     }
   }
 
-  private drawArc(radio, grueso, color, inicio, final) {
-    const difYears = this.finalYear - this.initialYear + 1;
-    const gradosYear = this.GRADOS_APERTURA / difYears;
-    const gradosMonth = gradosYear / 12;
+  private drawArc(
+    context: CanvasRenderingContext2D,
+    radio: number,
+    grueso: number,
+    period: Period,
+  ): void {
+    context.lineWidth = grueso;
+    context.beginPath();
+    context.arc(CENTER, CENTER, radio, this.angleOf(period.start), this.angleOf(period.end), false);
+    context.strokeStyle = period.color;
+    context.stroke();
+  }
 
-    const inicioDate = new Date(inicio);
-    const finalDate = new Date(final);
-
-    const initialAngle = Mathematical.radians(
-      gradosYear * (inicioDate.getFullYear() - this.initialYear) +
-        gradosMonth * inicioDate.getMonth() +
-        this.ADJUSTMENT,
+  /** Where a date falls on the circle, in radians. */
+  private angleOf(date: string): number {
+    const d = new Date(date);
+    const gradosMonth = this.gradosYear / 12;
+    return Mathematical.radians(
+      this.gradosYear * (d.getFullYear() - INITIAL_YEAR) + gradosMonth * d.getMonth() + ADJUSTMENT,
     );
-    const finalAngle = Mathematical.radians(
-      gradosYear * (finalDate.getFullYear() - this.initialYear) +
-        gradosMonth * finalDate.getMonth() +
-        this.ADJUSTMENT,
-    );
-
-    this.timeCircleContext.lineWidth = grueso;
-    this.timeCircleContext.beginPath();
-    this.timeCircleContext.arc(
-      this.CANVAS_SIZE / 2,
-      this.CANVAS_SIZE / 2,
-      radio,
-      initialAngle,
-      finalAngle,
-      false,
-    );
-    this.timeCircleContext.strokeStyle = color;
-    this.timeCircleContext.stroke();
   }
 }

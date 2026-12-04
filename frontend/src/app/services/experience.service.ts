@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map, shareReplay } from 'rxjs/operators';
 import { Education } from '../interfaces/education.interface';
@@ -12,7 +12,7 @@ import { APIResponse } from '../interfaces/api.interface';
   providedIn: 'root',
 })
 export class ExperienceService {
-  constructor(private httpClient: HttpClient) {}
+  private httpClient = inject(HttpClient);
 
   public getJobs(language: string): Observable<Job[]> {
     return this.apiCall(language, 'jobs', ['projects', 'technologies']);

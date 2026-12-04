@@ -1,12 +1,14 @@
-import { TestBed } from '@angular/core/testing';
+import { ErrorHandler } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TimeCircleComponent } from './time-circle.component';
+import { Period, TimeCircleComponent } from './time-circle.component';
 
 // jsdom has no canvas: getContext() returns null. A stub records the drawing calls.
 function stubCanvasContext() {
   const context = {
     arc: vi.fn(),
     beginPath: vi.fn(),
+    clearRect: vi.fn(),
     fillText: vi.fn(),
     lineTo: vi.fn(),
     moveTo: vi.fn(),
@@ -22,33 +24,69 @@ function stubCanvasContext() {
   return context;
 }
 
+const period: Period = { color: '#000', start: '2015-01-01', end: '2018-06-01' };
+
+function setPeriods(
+  fixture: ComponentFixture<TimeCircleComponent>,
+  periods: Partial<Record<'jobs' | 'freelances' | 'education', Period[]>>,
+): void {
+  for (const name of ['jobs', 'freelances', 'education'] as const) {
+    fixture.componentRef.setInput(name, periods[name] ?? []);
+  }
+}
+
 describe('TimeCircleComponent', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('draws one arc per job, freelance and school', () => {
+  it('draws one arc per job, freelance and school', async () => {
     const context = stubCanvasContext();
     const fixture = TestBed.createComponent(TimeCircleComponent);
-    const period = { color: '#000', start: '2015-01-01', end: '2018-06-01' };
-    fixture.componentRef.setInput('jobs', [period, period]);
-    fixture.componentRef.setInput('freelances', [period]);
-    fixture.componentRef.setInput('education', [period]);
+    setPeriods(fixture, { jobs: [period, period], freelances: [period], education: [period] });
 
-    fixture.detectChanges();
+    await fixture.whenStable();
 
     expect(context.arc).toHaveBeenCalledTimes(4);
   });
 
-  it('labels the odd years only', () => {
+  it('labels the odd years only', async () => {
     const context = stubCanvasContext();
     const fixture = TestBed.createComponent(TimeCircleComponent);
-    for (const input of ['jobs', 'freelances', 'education']) {
-      fixture.componentRef.setInput(input, []);
-    }
+    setPeriods(fixture, {});
 
-    fixture.detectChanges();
+    await fixture.whenStable();
 
     const years = context.fillText.mock.calls.map(([text]) => Number(text));
     expect(years.length).toBeGreaterThan(0);
     expect(years.every((year) => year % 2 === 1)).toBe(true);
+  });
+
+  it('clears and draws again when the periods change', async () => {
+    const context = stubCanvasContext();
+    const fixture = TestBed.createComponent(TimeCircleComponent);
+    setPeriods(fixture, { jobs: [period, period] });
+    await fixture.whenStable();
+    context.arc.mockClear();
+
+    setPeriods(fixture, { jobs: [period] });
+    await fixture.whenStable();
+
+    expect(context.clearRect).toHaveBeenCalledTimes(2);
+    expect(context.arc).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws nothing when the browser gives no 2D context', async () => {
+    // Errors in render effects go to the ErrorHandler, not to the test.
+    const handleError = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [{ provide: ErrorHandler, useValue: { handleError } }],
+    });
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const fixture = TestBed.createComponent(TimeCircleComponent);
+    setPeriods(fixture, { jobs: [period] });
+
+    await fixture.whenStable();
+
+    expect(getContext).toHaveBeenCalledWith('2d');
+    expect(handleError).not.toHaveBeenCalled();
   });
 });
