@@ -1,0 +1,18 @@
+packages:
+  - frontend
+  - backend
+
+# pnpm blocks dependency build scripts unless they are listed here (supply-chain safety).
+allowBuilds:
+  # Before 0.33 sharp downloads libvips in its install script (Strapi's upload plugin).
+  sharp: true
+  # The rest only verify or repair native binaries that already arrive through
+  # optionalDependencies, or print notices.
+  '@parcel/watcher': false
+  '@swc/core': false
+  better-sqlite3: false
+  core-js: false
+  core-js-pure: false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false

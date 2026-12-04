@@ -1,0 +1,24 @@
+# Each workspace keeps its own .gitignore (frontend/, backend/); this one covers the whole
+# repository.
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.pnpm-store/
+
+# Secrets: never in the repository
+.env
+.env.*
+!.env.example
+key.json
+app.yaml
+
+# Logs
+*.log
+
+# macOS and Windows
+.DS_Store
+._*
+Thumbs.db

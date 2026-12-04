@@ -1,12 +1,11 @@
 {
-  "name": "cv-api",
+  "name": "@cv/backend",
   "version": "1.5.1",
   "private": true,
   "description": "Strapi application for Osiel's CV",
   "scripts": {
+    "dev": "strapi develop",
     "build": "strapi build",
-    "deploy": "strapi deploy",
-    "develop": "strapi develop",
     "start": "strapi start",
     "strapi": "strapi"
   },

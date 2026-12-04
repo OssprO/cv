@@ -34,7 +34,9 @@
             ],
             "scripts": [],
             "stylePreprocessorOptions": {
-              "includePaths": ["./node_modules/bootstrap/scss/bootstrap.scss"]
+              "includePaths": [
+                "./node_modules/bootstrap/scss/bootstrap.scss"
+              ]
             },
             "extractLicenses": false,
             "sourceMap": true,
@@ -124,6 +126,7 @@
     }
   },
   "cli": {
-    "analytics": "4523e781-c99b-4c02-a4f4-d4ac5e840305"
+    "packageManager": "pnpm",
+    "analytics": false
   }
 }
