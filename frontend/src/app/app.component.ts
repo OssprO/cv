@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ExperienceService } from './services/experience.service';
 import { ProfileService } from './services/profile.service';
 import { forkJoin, Observable } from 'rxjs';
@@ -14,6 +14,7 @@ import { SkillsService } from './services/skills.service';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, RouterModule, TranslateModule, TimeCircleComponent],
 })
 export class AppComponent {
