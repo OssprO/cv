@@ -1,25 +1,32 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+
 import { AppComponent } from './app.component';
+
 describe('AppComponent', () => {
-  beforeEach(waitForAsync(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [AppComponent],
-    }).compileComponents();
-  }));
-  it('should create the app', waitForAsync(() => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app).toBeTruthy();
-  }));
-  it(`should have as title 'app'`, waitForAsync(() => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
-    expect(app.title).toEqual('app');
-  }));
-  it('should render title in a h1 tag', waitForAsync(() => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.debugElement.nativeElement;
-    expect(compiled.querySelector('h1').textContent).toContain('Welcome to app!');
-  }));
+      imports: [AppComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideTranslateService()],
+    });
+  });
+
+  it('starts in Spanish', () => {
+    TestBed.createComponent(AppComponent);
+
+    expect(TestBed.inject(TranslateService).getCurrentLang()).toBe('es-MX');
+  });
+
+  it('toggles between Spanish and English', () => {
+    const app = TestBed.createComponent(AppComponent).componentInstance;
+    const translate = TestBed.inject(TranslateService);
+
+    app.toggleLanguage();
+    expect(translate.getCurrentLang()).toBe('en-US');
+
+    app.toggleLanguage();
+    expect(translate.getCurrentLang()).toBe('es-MX');
+  });
 });

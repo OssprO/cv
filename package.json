@@ -9,6 +9,7 @@
     "prepare": "husky",
     "dev": "pnpm --recursive --parallel dev",
     "build": "pnpm --recursive build",
+    "test": "pnpm --recursive test",
     "db:up": "docker compose -f infra/docker-compose.dev.yml up -d --wait",
     "db:down": "docker compose -f infra/docker-compose.dev.yml down",
     "db:restore": "infra/restore-dump.sh",

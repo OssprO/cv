@@ -29,6 +29,7 @@ pnpm dev                               # API en :1337 (admin en /admin) y web en
 | ------------------- | ----------------------------------------------------- |
 | `pnpm dev`          | Strapi y Angular en modo desarrollo                   |
 | `pnpm build`        | Compila ambos                                         |
+| `pnpm test`         | Pruebas unitarias (Vitest)                            |
 | `pnpm format`       | Formatea todo con Prettier (`format:check` lo revisa) |
 | `pnpm db:up`/`down` | Levanta o detiene el Postgres de desarrollo           |
 | `pnpm db:restore`   | Reemplaza la base de desarrollo con un dump           |
