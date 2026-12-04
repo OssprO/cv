@@ -1,71 +1,67 @@
-import { Component, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, linkedSignal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { forkJoin, map, Observable } from 'rxjs';
+
+import { TimeCircleComponent } from './components/time-circle/time-circle.component';
+import { Cv } from './interfaces/cv.interface';
 import { ExperienceService } from './services/experience.service';
 import { ProfileService } from './services/profile.service';
-import { forkJoin, Observable } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
-import { LangChangeEvent, TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { TimeCircleComponent } from './components/time-circle/time-circle.component';
 import { SkillsService } from './services/skills.service';
+
+const SPANISH = 'es-MX';
+const ENGLISH = 'en-US';
+
+/** A period without an end is still going on: it ends today. */
+function endingToday<T extends { end: string }>(periods: T[]): T[] {
+  const today = new Date().toISOString();
+  return periods.map((period) => ({ ...period, end: period.end || today }));
+}
 
 @Component({
   selector: 'cv-root',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss'],
-  standalone: true,
-  imports: [CommonModule, RouterModule, TranslatePipe, TimeCircleComponent],
+  imports: [DatePipe, TranslatePipe, TimeCircleComponent],
 })
 export class AppComponent {
-  private skillsService = inject(SkillsService);
-  private experienceService = inject(ExperienceService);
-  private profileService = inject(ProfileService);
-  private translate = inject(TranslateService);
+  private readonly translate = inject(TranslateService);
+  private readonly profileService = inject(ProfileService);
+  private readonly experienceService = inject(ExperienceService);
+  private readonly skillsService = inject(SkillsService);
 
-  public cvInfo$: Observable<any>;
-  public edad: number = Math.floor(
+  protected readonly edad: number = Math.floor(
     (new Date().getTime() - new Date('1987-03-05').getTime()) / (1000 * 60 * 60 * 24 * 365.25),
   );
 
-  public locale: string;
+  /** The language the page is shown in. */
+  protected readonly locale = computed(() => this.translate.currentLang() ?? SPANISH);
 
-  constructor() {
-    this.locale = 'es-MX';
-    this.cvInfo$ = this.translate.onLangChange.pipe(
-      switchMap((langChangeEvent: LangChangeEvent) => {
-        const currentLang = langChangeEvent.lang;
-        this.locale = currentLang;
-        return forkJoin({
-          profile: this.profileService.getProfile(currentLang),
-          jobs: this.experienceService.getJobs(currentLang).pipe(
-            map((jobs) =>
-              jobs.map((job) => ({
-                ...job,
-                end: job.end ? job.end : new Date().toISOString(),
-              })),
-            ),
-          ),
-          freelances: this.experienceService.getFreelances(currentLang).pipe(
-            map((freelances) =>
-              freelances.map((freelance) => ({
-                ...freelance,
-                end: freelance.end ? freelance.end : new Date().toISOString(),
-              })),
-            ),
-          ),
-          education: this.experienceService.getEducacion(currentLang),
-          skills: this.skillsService.getSkills(currentLang),
-        });
-      }),
-    );
-    this.translate.use('es-MX');
+  private readonly cvResource = rxResource({
+    params: () => this.translate.currentLang() ?? undefined,
+    stream: ({ params: lang }) => this.loadCv(lang),
+  });
+
+  /**
+   * The last CV that loaded. It stays on screen while the other language loads (the resource's
+   * value is undefined meanwhile) and if that load fails (its value would throw).
+   */
+  protected readonly cv = linkedSignal<Cv | undefined, Cv | undefined>({
+    source: () => (this.cvResource.hasValue() ? this.cvResource.value() : undefined),
+    computation: (loaded, previous) => loaded ?? previous?.value,
+  });
+
+  toggleLanguage(): void {
+    this.translate.use(this.locale() === ENGLISH ? SPANISH : ENGLISH);
   }
 
-  public toggleLanguage(): void {
-    if (this.translate.getCurrentLang() === 'en-US') {
-      this.translate.use('es-MX');
-    } else {
-      this.translate.use('en-US');
-    }
+  private loadCv(lang: string): Observable<Cv> {
+    return forkJoin({
+      profile: this.profileService.getProfile(lang),
+      jobs: this.experienceService.getJobs(lang).pipe(map(endingToday)),
+      freelances: this.experienceService.getFreelances(lang).pipe(map(endingToday)),
+      education: this.experienceService.getEducacion(lang),
+      skills: this.skillsService.getSkills(lang),
+    });
   }
 }

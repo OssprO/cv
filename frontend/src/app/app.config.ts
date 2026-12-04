@@ -20,6 +20,7 @@ export const appConfig: ApplicationConfig = {
     provideTranslateService({
       loader: provideTranslateHttpLoader({ prefix: './assets/i18n/', suffix: '.json' }),
       fallbackLang: 'es-MX',
+      lang: 'es-MX',
     }),
     { provide: LOCALE_ID, useValue: 'es-MX' },
   ],

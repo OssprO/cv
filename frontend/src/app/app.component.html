@@ -1,5 +1,5 @@
 <div class="container-xxl px-4">
-  @if (cvInfo$ | async; as cv) {
+  @if (cv(); as cv) {
     <div class="row">
       <div class="col-career col-12 col-md-8 py-5">
         <div class="row mb-4">
@@ -8,9 +8,9 @@
             <h5 class="py-1">{{ cv.profile.position }}</h5>
             <div class="d-grid gap-2 d-md-block d-print-none">
               <a
-                [download]="'CV_Osiel_Hernandez_2024_' + locale"
+                [download]="'CV_Osiel_Hernandez_2024_' + locale()"
                 target="_blank"
-                [href]="'/assets/CV_Osiel_Hernandez_2024_' + locale + '.pdf'"
+                [href]="'/assets/CV_Osiel_Hernandez_2024_' + locale() + '.pdf'"
                 class="btn btn-info btn-sm lh-1 me-1"
                 >{{ 'Descargar' | translate }}</a
               >
@@ -41,7 +41,7 @@
         <p class="text-lvl1 mb-4">{{ cv.profile.summary }}</p>
         <p class="text-lvl1 title mb-4">{{ 'Experiencia Laboral' | translate }}</p>
         @for (job of cv.jobs; track job) {
-          <div class="row mt-2 mb-4" [ngClass]="{ 'd-print-none': !job.printable }">
+          <div class="row mt-2 mb-4" [class.d-print-none]="!job.printable">
             <div class="col-color" [style.background]="job.color"></div>
             <section class="col">
               <div class="d-flex justify-content-between align-items-end mb-1">
@@ -68,8 +68,8 @@
                   </div>
                   <div class="col-5 text-end">
                     <p class="text-lvl1 subtitle">
-                      {{ project.start | date: 'MMM. y' : undefined : locale }} -
-                      {{ project.end | date: 'MMM. y' : undefined : locale }}
+                      {{ project.start | date: 'MMM. y' : undefined : locale() }} -
+                      {{ project.end | date: 'MMM. y' : undefined : locale() }}
                     </p>
                   </div>
                 </div>
@@ -97,7 +97,7 @@
         }
         <p class="text-lvl1 title mb-4">{{ 'Freelance' | translate }}</p>
         @for (freelance of cv.freelances; track freelance) {
-          <div class="row mt-2 mb-4" [ngClass]="{ 'd-print-none': !freelance.printable }">
+          <div class="row mt-2 mb-4" [class.d-print-none]="!freelance.printable">
             <div class="col-color" [style.background]="freelance.color"></div>
             <div class="col">
               <div class="row">
