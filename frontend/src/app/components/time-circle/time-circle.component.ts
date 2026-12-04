@@ -1,7 +1,5 @@
 import { afterRenderEffect, Component, ElementRef, input, viewChild } from '@angular/core';
 
-import { Mathematical } from '../../classes/mathematical';
-
 /** A stretch of time drawn as an arc: a job, a freelance or a school. */
 export interface Period {
   color: string;
@@ -15,6 +13,8 @@ const CENTER = CANVAS_SIZE / 2;
 const RADIO = CANVAS_SIZE / 2.075;
 const ADJUSTMENT = -40;
 const INITIAL_YEAR = 2005;
+
+const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
 
 @Component({
   selector: 'cv-time-circle',
@@ -60,7 +60,7 @@ export class TimeCircleComponent {
 
     for (let i = 0; i <= years; i++) {
       const year = INITIAL_YEAR + i;
-      const angle = Mathematical.radians(this.gradosYear * i + ADJUSTMENT);
+      const angle = toRadians(this.gradosYear * i + ADJUSTMENT);
       const x1 = CENTER + Math.cos(angle) * RADIO;
       const y1 = CENTER + Math.sin(angle) * RADIO;
       const x2 = CENTER + Math.cos(angle) * (RADIO - lineLong);
@@ -103,7 +103,7 @@ export class TimeCircleComponent {
   private angleOf(date: string): number {
     const d = new Date(date);
     const gradosMonth = this.gradosYear / 12;
-    return Mathematical.radians(
+    return toRadians(
       this.gradosYear * (d.getFullYear() - INITIAL_YEAR) + gradosMonth * d.getMonth() + ADJUSTMENT,
     );
   }
