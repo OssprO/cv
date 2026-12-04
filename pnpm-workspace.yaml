@@ -1,0 +1,16 @@
+packages:
+  - frontend
+  - backend
+
+# pnpm blocks dependency build scripts unless they are listed here (supply-chain safety).
+allowBuilds:
+  # None is needed: they only verify or repair native binaries that already arrive
+  # through optionalDependencies, or print notices.
+  '@parcel/watcher': false
+  '@swc/core': false
+  core-js: false
+  core-js-pure: false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+  sharp: false

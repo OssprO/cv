@@ -1,50 +1,24 @@
-# See http://help.github.com/ignore-files/ for more about ignoring files.
+# Each workspace keeps its own .gitignore (frontend/, backend/); this one covers the whole
+# repository.
 
-# compiled output
-/dist
-/tmp
-/out-tsc
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.pnpm-store/
 
-# dependencies
-/node_modules
-
-# IDEs and editors
-/.idea
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# IDE - VSCode
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-
-# misc
-/.angular/cache
-/.sass-cache
-/connect.lock
-/coverage
-/libpeerconnection.log
-npm-debug.log
-testem.log
-/typings
-
-# e2e
-/e2e/*.js
-/e2e/*.map
-
-# System Files
-.DS_Store
-Thumbs.db
-
-# env
+# Secrets: never in the repository
 .env
 .env.*
+!.env.example
+key.json
+app.yaml
 
-# macOS metadata
+# Logs
+*.log
+
+# macOS and Windows
+.DS_Store
 ._*
+Thumbs.db

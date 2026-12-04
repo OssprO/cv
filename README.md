@@ -1,38 +1,39 @@
-# CV OssprO
+# CV de Osiel Hernández
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 1.6.3.
+Currículum en línea en [cv.osspro.site](https://cv.osspro.site), en español e inglés.
 
-## Development server
+- `frontend/`: la página, en Angular (`@cv/frontend`).
+- `backend/`: el contenido, en Strapi 5 con PostgreSQL (`@cv/backend`). Su admin no es público: se entra por un túnel SSH.
+- `infra/`: la base de datos de desarrollo y, más adelante, el despliegue en el VPS.
+- Decisiones técnicas: [`docs/adr/`](docs/adr/)
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Requisitos
 
-## Code scaffolding
+- Node 24 o superior (`.nvmrc`)
+- pnpm 11 (`corepack enable` toma la versión de `package.json`)
+- Docker, para la base de datos local
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Arranque rápido
 
-## Build
+```bash
+pnpm install
+cp backend/.env.example backend/.env   # genera los secretos como indica el archivo
+pnpm db:up                             # Postgres 18 en localhost:5434
+pnpm db:restore <ruta al dump>         # opcional: carga un respaldo (pg_dump, formato custom)
+pnpm dev                               # API en :1337 (admin en /admin) y web en :5137
+```
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `-prod` flag for a production build.
+## Comandos
 
-### Build and Deploy for Github Pages
+| Comando             | Qué hace                                              |
+| ------------------- | ----------------------------------------------------- |
+| `pnpm dev`          | Strapi y Angular en modo desarrollo                   |
+| `pnpm build`        | Compila ambos                                         |
+| `pnpm format`       | Formatea todo con Prettier (`format:check` lo revisa) |
+| `pnpm db:up`/`down` | Levanta o detiene el Postgres de desarrollo           |
+| `pnpm db:restore`   | Reemplaza la base de desarrollo con un dump           |
 
-First you have to run 
-`ng build --prod --base-href "https://<username>.github.io/my-app/"`
+## Convenciones
 
-If you don’t have angular-cli-ghpages installed globally in your system,
-`npm install -g angular-cli-ghpages`
-
-Then just deploy
-`angular-cli-ghpages --dir=dist/angular-app`
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+- Commits con [Conventional Commits](https://www.conventionalcommits.org/) (commitlint lo revisa en cada commit).
+- Ramas de trabajo hacia `develop`; `main` es lo que se despliega.
