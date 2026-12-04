@@ -6,10 +6,24 @@
     "node": ">=24"
   },
   "scripts": {
+    "prepare": "husky",
     "dev": "pnpm --recursive --parallel dev",
     "build": "pnpm --recursive build",
     "db:up": "docker compose -f infra/docker-compose.dev.yml up -d --wait",
     "db:down": "docker compose -f infra/docker-compose.dev.yml down",
-    "db:restore": "infra/restore-dump.sh"
+    "db:restore": "infra/restore-dump.sh",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "type": "module",
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.2"
   }
 }
