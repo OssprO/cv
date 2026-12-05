@@ -20,7 +20,7 @@ pnpm install
 cp backend/.env.example backend/.env   # genera los secretos como indica el archivo
 pnpm db:up                             # Postgres 18 en localhost:5434
 pnpm db:restore <ruta al dump>         # opcional: carga un respaldo (pg_dump, formato custom)
-pnpm dev                               # API en :1337 (admin en /admin) y web en :5137
+pnpm dev                               # API en :1337 (admin en /admin) y web en :5137, que pasa /api a la API
 ```
 
 ## Comandos
@@ -30,6 +30,7 @@ pnpm dev                               # API en :1337 (admin en /admin) y web en
 | `pnpm dev`          | Strapi y Angular en modo desarrollo                   |
 | `pnpm build`        | Compila ambos                                         |
 | `pnpm test`         | Pruebas unitarias (Vitest)                            |
+| `pnpm lint`         | ESLint con angular-eslint, sin warnings permitidos    |
 | `pnpm format`       | Formatea todo con Prettier (`format:check` lo revisa) |
 | `pnpm db:up`/`down` | Levanta o detiene el Postgres de desarrollo           |
 | `pnpm db:restore`   | Reemplaza la base de desarrollo con un dump           |
