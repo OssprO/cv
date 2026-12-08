@@ -13,12 +13,7 @@
     }
     <div class="row">
       <div class="col-career col-12 col-md-8 py-5">
-        <cv-header
-          [profile]="cv.profile"
-          [locale]="locale()"
-          [age]="edad"
-          (languageToggle)="toggleLanguage()"
-        />
+        <cv-header [profile]="cv.profile" [locale]="locale()" (languageToggle)="toggleLanguage()" />
         <p class="text-lvl1 mb-4">{{ cv.profile.summary }}</p>
         <p class="text-lvl1 title mb-4">{{ 'Experiencia Laboral' | translate }}</p>
         @for (job of cv.jobs; track job.documentId) {

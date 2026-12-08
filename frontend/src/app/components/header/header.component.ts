@@ -1,7 +1,8 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Profile } from '../../data/cv.models';
+import { ageOn } from '../../shared/age';
 
 /** Name, position, contact details, the PDF download and the language switch. */
 @Component({
@@ -26,7 +27,9 @@ import { Profile } from '../../data/cv.models';
       </div>
     </div>
     <div class="col-12 col-md-4 text-md-end">
-      <p class="text-lvl1 my-0">{{ 'Edad' | translate: { value: age() } }}</p>
+      @if (age(); as age) {
+        <p class="text-lvl1 my-0">{{ 'Edad' | translate: { value: age } }}</p>
+      }
       <p class="text-lvl1 my-0">
         <a class="link-effect1" [href]="'tel:+52' + profile().phone">{{ profile().phone }}</a>
       </p>
@@ -41,6 +44,10 @@ export class HeaderComponent {
   readonly profile = input.required<Profile>();
   /** The language of the CV on screen: picks the PDF. */
   readonly locale = input.required<string>();
-  readonly age = input.required<number>();
   readonly languageToggle = output();
+
+  protected readonly age = computed(() => {
+    const birthdate = this.profile().birthdate;
+    return birthdate ? ageOn(birthdate, new Date()) : undefined;
+  });
 }

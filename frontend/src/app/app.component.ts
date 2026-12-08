@@ -29,10 +29,6 @@ export class AppComponent {
   protected readonly locale = this.store.locale;
   protected readonly failed = this.store.failed;
 
-  protected readonly edad: number = Math.floor(
-    (new Date().getTime() - new Date('1987-03-05').getTime()) / (1000 * 60 * 60 * 24 * 365.25),
-  );
-
   reload(): void {
     this.store.reload();
   }
