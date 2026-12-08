@@ -9,6 +9,7 @@
     "prepare": "husky",
     "dev": "pnpm --recursive --parallel dev",
     "build": "pnpm --recursive build",
+    "lint": "pnpm --recursive lint",
     "test": "pnpm --recursive test",
     "db:up": "docker compose -f infra/docker-compose.dev.yml up -d --wait",
     "db:down": "docker compose -f infra/docker-compose.dev.yml down",
@@ -18,7 +19,8 @@
   },
   "type": "module",
   "lint-staged": {
-    "*": "prettier --write --ignore-unknown"
+    "*": "prettier --write --ignore-unknown",
+    "frontend/**/*.{ts,html}": "pnpm --filter @cv/frontend exec eslint --max-warnings=0"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

@@ -1,7 +1,8 @@
 import { ErrorHandler } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Period, TimeCircleComponent } from './time-circle.component';
+import { Period } from '../../data/cv.models';
+import { TimeCircleComponent } from './time-circle.component';
 
 // jsdom has no canvas: getContext() returns null. A stub records the drawing calls.
 function stubCanvasContext() {
@@ -71,6 +72,19 @@ describe('TimeCircleComponent', () => {
     await fixture.whenStable();
 
     expect(context.clearRect).toHaveBeenCalledTimes(2);
+    expect(context.arc).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips a period without a start or a color', async () => {
+    const context = stubCanvasContext();
+    const fixture = TestBed.createComponent(TimeCircleComponent);
+    setPeriods(fixture, {
+      jobs: [period, { ...period, start: null }],
+      education: [{ ...period, color: null }],
+    });
+
+    await fixture.whenStable();
+
     expect(context.arc).toHaveBeenCalledTimes(1);
   });
 
