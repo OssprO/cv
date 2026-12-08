@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideTranslateService } from '@ngx-translate/core';
 
-import { answerCv } from '../testing/answer-cv';
+import { answerCv, failCv } from '../testing/answer-cv';
 import { AppComponent } from './app.component';
 import { TimeCircleComponent } from './components/time-circle/time-circle.component';
 
@@ -14,6 +14,10 @@ class TimeCircleStubComponent {
   readonly education = input<unknown>();
   readonly freelances = input<unknown>();
   readonly jobs = input<unknown>();
+}
+
+function element(fixture: ComponentFixture<AppComponent>, selector: string): HTMLElement | null {
+  return (fixture.nativeElement as HTMLElement).querySelector(selector);
 }
 
 function shownName(fixture: ComponentFixture<AppComponent>): string | undefined {
@@ -91,11 +95,79 @@ describe('AppComponent', () => {
     TestBed.tick();
 
     expect(shownName(fixture)).toBe('Nombre');
-    expect(pdfLink()).toBe('/assets/CV_Osiel_Hernandez_2024_es-MX.pdf');
+    expect(pdfLink()).toBe('/assets/Osiel_Hernandez_CV_es-MX.pdf');
 
     answerCv(http, 'en-US', 'Name');
     await fixture.whenStable();
 
-    expect(pdfLink()).toBe('/assets/CV_Osiel_Hernandez_2024_en-US.pdf');
+    expect(pdfLink()).toBe('/assets/Osiel_Hernandez_CV_en-US.pdf');
+  });
+
+  it('shows that it is loading until the CV arrives', async () => {
+    TestBed.tick();
+    expect(element(fixture, '[role="status"]')).not.toBeNull();
+
+    answerCv(http, 'es-MX', 'Nombre');
+    await fixture.whenStable();
+
+    expect(element(fixture, '[role="status"]')).toBeNull();
+  });
+
+  it('says so when the CV cannot load, and loads it on retry', async () => {
+    TestBed.tick();
+    failCv(http, 'es-MX');
+    await fixture.whenStable();
+
+    expect(element(fixture, '.alert-danger')).not.toBeNull();
+    expect(shownName(fixture)).toBeUndefined();
+
+    element(fixture, '.alert-danger button')?.click();
+    TestBed.tick();
+    answerCv(http, 'es-MX', 'Nombre');
+    await fixture.whenStable();
+
+    expect(element(fixture, '.alert-danger')).toBeNull();
+    expect(shownName(fixture)).toBe('Nombre');
+  });
+
+  it('keeps the CV on screen, with a notice, when the other language cannot load', async () => {
+    TestBed.tick();
+    answerCv(http, 'es-MX', 'Nombre');
+    await fixture.whenStable();
+
+    fixture.componentInstance.toggleLanguage();
+    TestBed.tick();
+    failCv(http, 'en-US');
+    await fixture.whenStable();
+
+    expect(shownName(fixture)).toBe('Nombre');
+    expect(element(fixture, '.alert-warning')).not.toBeNull();
+
+    element(fixture, '.alert-warning button')?.click();
+    TestBed.tick();
+    answerCv(http, 'en-US', 'Name');
+    await fixture.whenStable();
+
+    expect(element(fixture, '.alert-warning')).toBeNull();
+    expect(shownName(fixture)).toBe('Name');
+  });
+
+  it('sets the document language and title from the CV on screen', async () => {
+    TestBed.tick();
+    answerCv(http, 'es-MX', 'Nombre');
+    await fixture.whenStable();
+
+    expect(document.documentElement.lang).toBe('es-MX');
+    expect(document.title).toBe('Nombre · CV');
+
+    fixture.componentInstance.toggleLanguage();
+    TestBed.tick();
+    expect(document.documentElement.lang).toBe('es-MX');
+
+    answerCv(http, 'en-US', 'Name');
+    await fixture.whenStable();
+
+    expect(document.documentElement.lang).toBe('en-US');
+    expect(document.title).toBe('Name · CV');
   });
 });

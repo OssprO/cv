@@ -12,7 +12,8 @@ describe('CvApi', () => {
 
   it('ends today what has no end yet, and keeps the ends it has', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-12-04T12:00:00Z'));
+    // 19:00 in Mexico on November 30 is already December 1 in UTC.
+    vi.setSystemTime(new Date('2026-12-01T01:00:00Z'));
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
@@ -28,10 +29,7 @@ describe('CvApi', () => {
     const { jobs, freelances, education } = await cv;
 
     for (const periods of [jobs, freelances, education]) {
-      expect(periods.map((period) => period.end)).toEqual([
-        '2026-12-04T12:00:00.000Z',
-        '2015-06-01',
-      ]);
+      expect(periods.map((period) => period.end)).toEqual(['2026-11-30', '2015-06-01']);
     }
     http.verify();
   });

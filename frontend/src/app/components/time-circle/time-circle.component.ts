@@ -98,12 +98,15 @@ export class TimeCircleComponent {
     context.stroke();
   }
 
-  /** Where a date falls on the circle, in radians. */
+  /**
+   * Where a date falls on the circle, in radians. Read by its parts: `new Date('2015-01-01')` is
+   * UTC midnight, still December 2014 in Mexico, which drew every arc a month early.
+   */
   private angleOf(date: string): number {
-    const d = new Date(date);
+    const [year, month] = date.split('-').map(Number);
     const gradosMonth = this.gradosYear / 12;
     return toRadians(
-      this.gradosYear * (d.getFullYear() - INITIAL_YEAR) + gradosMonth * d.getMonth() + ADJUSTMENT,
+      this.gradosYear * (year - INITIAL_YEAR) + gradosMonth * (month - 1) + ADJUSTMENT,
     );
   }
 }

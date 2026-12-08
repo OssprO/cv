@@ -88,6 +88,20 @@ describe('TimeCircleComponent', () => {
     expect(context.arc).toHaveBeenCalledTimes(1);
   });
 
+  it('places a period by its year and month, whatever the time zone', async () => {
+    const context = stubCanvasContext();
+    const fixture = TestBed.createComponent(TimeCircleComponent);
+    setPeriods(fixture, { jobs: [{ color: '#000', start: '2005-01-01', end: '2006-01-01' }] });
+
+    await fixture.whenStable();
+
+    // January of the first year is the start of the circle, a year later one year's worth on.
+    const yearDegrees = 330 / (new Date().getFullYear() - 2005 + 1);
+    const [, , , start, end] = context.arc.mock.calls[0] as number[];
+    expect(start).toBeCloseTo((-40 * Math.PI) / 180);
+    expect(end).toBeCloseTo(((yearDegrees - 40) * Math.PI) / 180);
+  });
+
   it('draws nothing when the browser gives no 2D context', async () => {
     // Errors in render effects go to the ErrorHandler, not to the test.
     const handleError = vi.fn();

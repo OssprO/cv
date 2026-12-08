@@ -8,7 +8,7 @@
     "start": "ng serve --port 5137",
     "build": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test --watch=false",
+    "test": "TZ=America/Mexico_City ng test --watch=false",
     "lint": "eslint . --max-warnings=0"
   },
   "private": true,
