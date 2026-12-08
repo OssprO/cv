@@ -7,12 +7,14 @@
   "Freelance": "Freelance / Proyectos Personales",
   "Educación": "Educación",
   "Edad": "{{value}} años",
-  "Patrones de Diseño": "Patrones de Diseño",
   "Cedula": "Cédula {{value}}",
   "PROFICIENT": "B2",
   "NATIVE": "Nativo",
   "Cargando": "Cargando…",
   "ErrorCarga": "No se pudo cargar el CV.",
   "ErrorCambio": "No se pudo cargar la versión en español.",
-  "Reintentar": "Reintentar"
+  "Reintentar": "Reintentar",
+  "Idiomas": "Idiomas",
+  "BASIC": "Básico",
+  "CONVERSATIONAL": "Conversacional"
 }

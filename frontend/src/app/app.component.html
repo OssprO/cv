@@ -36,7 +36,7 @@
         <br />
         <p class="text-lvl2">{{ cv.profile.aboutme }}</p>
         <br />
-        <p class="text-lvl1 title">Idiomas</p>
+        <p class="text-lvl1 title">{{ 'Idiomas' | translate }}</p>
         @for (lang of cv.profile.languages; track lang.id) {
           <p class="text-lvl2">
             <strong>{{ lang.language | translate }}</strong>: {{ lang.level | translate }}
