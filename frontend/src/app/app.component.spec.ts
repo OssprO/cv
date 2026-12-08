@@ -151,4 +151,23 @@ describe('AppComponent', () => {
     expect(element(fixture, '.alert-warning')).toBeNull();
     expect(shownName(fixture)).toBe('Name');
   });
+
+  it('sets the document language and title from the CV on screen', async () => {
+    TestBed.tick();
+    answerCv(http, 'es-MX', 'Nombre');
+    await fixture.whenStable();
+
+    expect(document.documentElement.lang).toBe('es-MX');
+    expect(document.title).toBe('Nombre · CV');
+
+    fixture.componentInstance.toggleLanguage();
+    TestBed.tick();
+    expect(document.documentElement.lang).toBe('es-MX');
+
+    answerCv(http, 'en-US', 'Name');
+    await fixture.whenStable();
+
+    expect(document.documentElement.lang).toBe('en-US');
+    expect(document.title).toBe('Name · CV');
+  });
 });

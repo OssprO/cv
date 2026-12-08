@@ -1,4 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, effect, inject } from '@angular/core';
+import { Title } from '@angular/platform-browser';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { FreelanceComponent } from './components/freelance/freelance.component';
@@ -28,6 +30,19 @@ export class AppComponent {
   protected readonly cv = this.store.cv;
   protected readonly locale = this.store.locale;
   protected readonly failed = this.store.failed;
+
+  constructor() {
+    // The document's language and title follow the CV on screen.
+    const document = inject(DOCUMENT);
+    const title = inject(Title);
+    effect(() => {
+      document.documentElement.lang = this.locale();
+      const name = this.cv()?.profile.name;
+      if (name) {
+        title.setTitle(`${name} · CV`);
+      }
+    });
+  }
 
   reload(): void {
     this.store.reload();
