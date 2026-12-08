@@ -1,5 +1,16 @@
 <div class="container-xxl px-4">
   @if (cv(); as cv) {
+    @if (failed()) {
+      <div
+        class="alert alert-warning d-flex align-items-center mt-3 mb-0 d-print-none"
+        role="alert"
+      >
+        {{ 'ErrorCambio' | translate }}
+        <button type="button" class="btn btn-link btn-sm" (click)="reload()">
+          {{ 'Reintentar' | translate }}
+        </button>
+      </div>
+    }
     <div class="row">
       <div class="col-career col-12 col-md-8 py-5">
         <cv-header
@@ -46,6 +57,18 @@
           </div>
         }
       </div>
+    </div>
+  } @else if (failed()) {
+    <div class="alert alert-danger d-flex align-items-center my-5" role="alert">
+      {{ 'ErrorCarga' | translate }}
+      <button type="button" class="btn btn-link" (click)="reload()">
+        {{ 'Reintentar' | translate }}
+      </button>
+    </div>
+  } @else {
+    <div class="d-flex justify-content-center py-5" role="status">
+      <div class="spinner-border text-secondary" aria-hidden="true"></div>
+      <span class="visually-hidden">{{ 'Cargando' | translate }}</span>
     </div>
   }
 </div>

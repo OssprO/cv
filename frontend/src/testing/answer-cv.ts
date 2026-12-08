@@ -15,3 +15,9 @@ export function answerCv(http: HttpTestingController, locale: string, name: stri
     request.flush({ data: isProfile ? { name, social: [], languages: [] } : [] });
   }
 }
+
+/** Fails the CV's load in one language: Strapi answers one of its requests with a 500. */
+export function failCv(http: HttpTestingController, locale: string): void {
+  const [first] = http.match((request) => request.params.get('locale') === locale);
+  first.flush(null, { status: 500, statusText: 'Internal Server Error' });
+}

@@ -47,6 +47,14 @@ export class CvStore {
   /** The language of the CV on screen. Its dates and its PDF follow this, not the request. */
   readonly locale = computed(() => this.shown()?.locale ?? this.requestedLocale());
 
+  /** The last load failed: the first one (nothing to show) or a language switch (the old CV stays). */
+  readonly failed = computed(() => this.resource.status() === 'error');
+
+  /** Tries the last load again. */
+  reload(): void {
+    this.resource.reload();
+  }
+
   toggleLanguage(): void {
     this.translate.use(this.requestedLocale() === ENGLISH ? SPANISH : ENGLISH);
   }
