@@ -95,12 +95,12 @@ describe('AppComponent', () => {
     TestBed.tick();
 
     expect(shownName(fixture)).toBe('Nombre');
-    expect(pdfLink()).toBe('/assets/CV_Osiel_Hernandez_2024_es-MX.pdf');
+    expect(pdfLink()).toBe('/assets/Osiel_Hernandez_CV_es-MX.pdf');
 
     answerCv(http, 'en-US', 'Name');
     await fixture.whenStable();
 
-    expect(pdfLink()).toBe('/assets/CV_Osiel_Hernandez_2024_en-US.pdf');
+    expect(pdfLink()).toBe('/assets/Osiel_Hernandez_CV_en-US.pdf');
   });
 
   it('shows that it is loading until the CV arrives', async () => {

@@ -15,9 +15,9 @@ import { ageOn } from '../../shared/age';
       <h5 class="py-1">{{ profile().position }}</h5>
       <div class="d-grid gap-2 d-md-block d-print-none">
         <a
-          [download]="'CV_Osiel_Hernandez_2024_' + locale()"
+          [download]="pdf()"
           target="_blank"
-          [href]="'/assets/CV_Osiel_Hernandez_2024_' + locale() + '.pdf'"
+          [href]="'/assets/' + pdf()"
           class="btn btn-info btn-sm lh-1 me-1"
           >{{ 'Descargar' | translate }}</a
         >
@@ -45,6 +45,9 @@ export class HeaderComponent {
   /** The language of the CV on screen: picks the PDF. */
   readonly locale = input.required<string>();
   readonly languageToggle = output();
+
+  /** The CV as a PDF in public/assets, one per language. Replace the file to update it. */
+  protected readonly pdf = computed(() => `Osiel_Hernandez_CV_${this.locale()}.pdf`);
 
   protected readonly age = computed(() => {
     const birthdate = this.profile().birthdate;
