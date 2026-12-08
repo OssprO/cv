@@ -6,9 +6,16 @@ import { StrapiClient } from './strapi.client';
 
 const NEWEST_FIRST = 'end:desc';
 
+/** Today as YYYY-MM-DD, in local time like the dates Strapi stores. */
+function localToday(): string {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 /** A period without an end is still going on: it ends today. */
 function endingToday<T extends Period>(periods: readonly T[]): Ongoing<T>[] {
-  const today = new Date().toISOString();
+  const today = localToday();
   return periods.map((period) => ({ ...period, end: period.end ?? today }));
 }
 
