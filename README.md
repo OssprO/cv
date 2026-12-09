@@ -31,7 +31,7 @@ pnpm dev                               # API en :1337 (admin en /admin) y web en
 | `pnpm dev`          | Strapi y Angular en modo desarrollo                   |
 | `pnpm build`        | Compila ambos                                         |
 | `pnpm test`         | Pruebas unitarias (Vitest)                            |
-| `pnpm test:browser` | Pruebas e2e (Playwright) contra el build; ver `e2e/`  |
+| `pnpm test:browser` | Pruebas e2e (Playwright); pide `pnpm build` y Docker  |
 | `pnpm lint`         | Tipos y ESLint de cada paquete, sin warnings          |
 | `pnpm format`       | Formatea todo con Prettier (`format:check` lo revisa) |
 | `pnpm db:up`/`down` | Levanta o detiene el Postgres de desarrollo           |
