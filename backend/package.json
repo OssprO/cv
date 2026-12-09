@@ -8,7 +8,8 @@
     "build": "strapi build",
     "start": "strapi start",
     "strapi": "strapi",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "tsc -p tests && eslint . --max-warnings=0"
   },
   "dependencies": {
     "@strapi/plugin-color-picker": "5.65.0",
@@ -21,10 +22,13 @@
     "styled-components": "^6.1.13"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^24",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "eslint": "^10.16.0",
     "typescript": "^5",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
   },
   "engines": {

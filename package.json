@@ -20,7 +20,8 @@
   "type": "module",
   "lint-staged": {
     "*": "prettier --write --ignore-unknown",
-    "frontend/**/*.{ts,html}": "pnpm --filter @cv/frontend exec eslint --max-warnings=0"
+    "frontend/**/*.{ts,html}": "pnpm --filter @cv/frontend exec eslint --max-warnings=0",
+    "backend/**/*.ts": "pnpm --filter @cv/backend exec eslint --max-warnings=0"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
