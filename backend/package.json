@@ -7,7 +7,9 @@
     "dev": "strapi develop",
     "build": "strapi build",
     "start": "strapi start",
-    "strapi": "strapi"
+    "strapi": "strapi",
+    "test": "vitest run",
+    "lint": "tsc -p tests && eslint . --max-warnings=0"
   },
   "dependencies": {
     "@strapi/plugin-color-picker": "5.65.0",
@@ -20,15 +22,20 @@
     "styled-components": "^6.1.13"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^24",
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "typescript": "^5"
+    "eslint": "^10.16.0",
+    "typescript": "^5",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24"
   },
   "strapi": {
-    "uuid": "aaf8a016-e56f-49a0-affa-88625377efef"
+    "uuid": "aaf8a016-e56f-49a0-affa-88625377efef",
+    "telemetryDisabled": true
   }
 }

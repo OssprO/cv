@@ -30,10 +30,14 @@ pnpm dev                               # API en :1337 (admin en /admin) y web en
 | `pnpm dev`          | Strapi y Angular en modo desarrollo                   |
 | `pnpm build`        | Compila ambos                                         |
 | `pnpm test`         | Pruebas unitarias (Vitest)                            |
-| `pnpm lint`         | ESLint con angular-eslint, sin warnings permitidos    |
+| `pnpm lint`         | Tipos y ESLint de ambos, sin warnings permitidos      |
 | `pnpm format`       | Formatea todo con Prettier (`format:check` lo revisa) |
 | `pnpm db:up`/`down` | Levanta o detiene el Postgres de desarrollo           |
 | `pnpm db:restore`   | Reemplaza la base de desarrollo con un dump           |
+
+## API pública
+
+La página lee la API sin token, como el rol Public de Strapi, que solo puede listar lo publicado. Esos permisos están en el código ([ADR-0002](docs/adr/0002-api-publica-de-solo-lectura.md)): lo que se cambie en el admin se revierte al reiniciar.
 
 ## Actualizar Angular
 
