@@ -11,6 +11,7 @@
     "build": "pnpm --recursive build",
     "lint": "pnpm --recursive lint",
     "test": "pnpm --recursive test",
+    "test:browser": "pnpm --filter @cv/e2e test:browser",
     "db:up": "docker compose -f infra/docker-compose.dev.yml up -d --wait",
     "db:down": "docker compose -f infra/docker-compose.dev.yml down",
     "db:restore": "infra/restore-dump.sh",
@@ -21,7 +22,8 @@
   "lint-staged": {
     "*": "prettier --write --ignore-unknown",
     "frontend/**/*.{ts,html}": "pnpm --filter @cv/frontend exec eslint --max-warnings=0",
-    "backend/**/*.ts": "pnpm --filter @cv/backend exec eslint --max-warnings=0"
+    "backend/**/*.ts": "pnpm --filter @cv/backend exec eslint --max-warnings=0",
+    "e2e/**/*.ts": "pnpm --filter @cv/e2e exec eslint --max-warnings=0"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

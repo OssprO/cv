@@ -4,6 +4,7 @@ Currículum en línea en [cv.osspro.site](https://cv.osspro.site), en español e
 
 - `frontend/`: la página, en Angular (`@cv/frontend`).
 - `backend/`: el contenido, en Strapi 5 con PostgreSQL (`@cv/backend`). Su admin no es público: se entra por un túnel SSH.
+- `e2e/`: pruebas de navegador y de la API con Playwright, contra el build, Strapi en producción y una base de datos sembrada con un CV ficticio.
 - `infra/`: la base de datos de desarrollo y, más adelante, el despliegue en el VPS.
 - Decisiones técnicas: [`docs/adr/`](docs/adr/)
 
@@ -11,7 +12,7 @@ Currículum en línea en [cv.osspro.site](https://cv.osspro.site), en español e
 
 - Node 24 o superior (`.nvmrc`)
 - pnpm 11 (`corepack enable` toma la versión de `package.json`)
-- Docker, para la base de datos local
+- Docker, para la base de datos local y las pruebas e2e
 
 ## Arranque rápido
 
@@ -30,7 +31,8 @@ pnpm dev                               # API en :1337 (admin en /admin) y web en
 | `pnpm dev`          | Strapi y Angular en modo desarrollo                   |
 | `pnpm build`        | Compila ambos                                         |
 | `pnpm test`         | Pruebas unitarias (Vitest)                            |
-| `pnpm lint`         | Tipos y ESLint de ambos, sin warnings permitidos      |
+| `pnpm test:browser` | Pruebas e2e (Playwright) contra el build; ver `e2e/`  |
+| `pnpm lint`         | Tipos y ESLint de cada paquete, sin warnings          |
 | `pnpm format`       | Formatea todo con Prettier (`format:check` lo revisa) |
 | `pnpm db:up`/`down` | Levanta o detiene el Postgres de desarrollo           |
 | `pnpm db:restore`   | Reemplaza la base de desarrollo con un dump           |

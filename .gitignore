@@ -22,3 +22,7 @@ app.yaml
 .DS_Store
 ._*
 Thumbs.db
+
+# Playwright (e2e)
+test-results/
+playwright-report/
