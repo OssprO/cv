@@ -7,7 +7,8 @@
     "dev": "strapi develop",
     "build": "strapi build",
     "start": "strapi start",
-    "strapi": "strapi"
+    "strapi": "strapi",
+    "test": "vitest run"
   },
   "dependencies": {
     "@strapi/plugin-color-picker": "5.65.0",
@@ -23,7 +24,8 @@
     "@types/node": "^24",
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24"
