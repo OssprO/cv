@@ -31,6 +31,7 @@
     "node": ">=24"
   },
   "strapi": {
-    "uuid": "aaf8a016-e56f-49a0-affa-88625377efef"
+    "uuid": "aaf8a016-e56f-49a0-affa-88625377efef",
+    "telemetryDisabled": true
   }
 }
