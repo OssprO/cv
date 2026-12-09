@@ -4,7 +4,10 @@ const PUBLISHED = 'published';
 
 /** Whether a request may go on: the REST API serves published documents only. */
 export function asksForPublished(path: string, query: Record<string, unknown>, prefix: string) {
-  const restApi = path === prefix || path.startsWith(`${prefix}/`);
+  // Strapi's router ignores case, so /API/jobs reaches the same route as /api/jobs.
+  const route = path.toLowerCase();
+  const base = prefix.toLowerCase();
+  const restApi = route === base || route.startsWith(`${base}/`);
   return !restApi || query.status === undefined || query.status === PUBLISHED;
 }
 

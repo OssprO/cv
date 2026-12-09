@@ -20,7 +20,14 @@ describe('asksForPublished', () => {
     ['/api', { status: 'draft' }],
     ['/api/jobs', { status: ['published', 'draft'] }],
     ['/api/jobs', { status: '' }],
+    // The router matches routes whatever their case.
+    ['/API/jobs', { status: 'draft' }],
+    ['/Api/profile', { status: 'draft' }],
   ])('stops %s %o', (path, query) => {
     expect(asksForPublished(path, query, '/api')).toBe(false);
+  });
+
+  it('compares a prefix configured in capitals without case too', () => {
+    expect(asksForPublished('/api/jobs', { status: 'draft' }, '/API')).toBe(false);
   });
 });
