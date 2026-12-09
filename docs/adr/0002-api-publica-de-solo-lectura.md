@@ -17,6 +17,7 @@ La página lee el CV de Strapi sin token, con el rol Public del plugin users-per
 - El middleware `global::published-only` responde 400 a cualquier `status` distinto de `published` bajo `/api`. El admin lee los borradores por sus propias rutas.
 - CORS sin credenciales, solo `GET`/`HEAD`/`OPTIONS` y sin orígenes permitidos salvo los de `CORS_ORIGINS`: en producción la página y la API comparten origen y en desarrollo la página usa el proxy de su servidor.
 - Los secretos y las credenciales de la base no tienen valores por defecto. El servidor no arranca si falta alguno (`REQUIRED_SETTINGS`); el build del admin no los necesita.
+- Sin proveedor de correo: ya nada anónimo envía correos, y la contraseña del admin se restablece por SSH con `strapi admin:reset-user-password`.
 - El límite de peticiones va en nginx (Fase 7), antes de llegar a Node. Strapi confía en `X-Forwarded-For` solo con `BEHIND_PROXY=true`, y toma una sola entrada.
 
 ## Consecuencias
