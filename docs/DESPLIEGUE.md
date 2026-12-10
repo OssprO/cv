@@ -76,11 +76,10 @@ Una llave propia del CV, separada de la de DepAdmin: si un día hay que revocarl
    echo 'PEGA_AQUI' | sudo tee -a /home/deploy/.ssh/authorized_keys
    ```
 
-3. **(en tu computadora)** Pruébala. Debe mostrar los contenedores de DepAdmin, sin pedir contraseña:
+3. **(en tu computadora)** Pruébala. Debe mostrar los contenedores de DepAdmin, sin pedir contraseña. `IdentitiesOnly=yes` hace que SSH use solo esta llave; sin él también prueba tus otras llaves (la de DepAdmin, por ejemplo) y la prueba puede pasar aunque esta no esté autorizada:
 
    ```bash
-   ssh -i ~/.ssh/cv_deploy deploy@TU_IP docker ps
-   ssh-keyscan -t ed25519 TU_IP     # la huella del servidor, para el paso 5
+   ssh -i ~/.ssh/cv_deploy -o IdentitiesOnly=yes deploy@TU_IP docker ps
    ```
 
 ---
@@ -123,12 +122,11 @@ Una llave propia del CV, separada de la de DepAdmin: si un día hay que revocarl
 
 ## 4. Los secretos del VPS
 
-**(como deploy)** Crea el `.env`. Cada secreto es nuevo, sale al azar y nunca se escribe a mano. Ninguno viene de desarrollo ni de la API vieja:
+**(como deploy)** Crea el `.env` en `/opt/cv`, junto a `deploy.sh`, que lo busca ahí. Cada secreto es nuevo, sale al azar y nunca se escribe a mano. Ninguno viene de desarrollo ni de la API vieja:
 
 ```bash
-cd /opt/cv
 b64() { openssl rand -base64 32; }
-cat > .env <<EOF
+cat > /opt/cv/.env <<EOF
 POSTGRES_PASSWORD=$(openssl rand -hex 32)
 APP_KEYS=$(b64),$(b64),$(b64),$(b64)
 API_TOKEN_SALT=$(b64)
@@ -141,7 +139,7 @@ CV_TAG=latest
 WEB_PORT=8065
 ADMIN_PORT=8066
 EOF
-chmod 600 .env
+chmod 600 /opt/cv/.env
 exit
 ```
 
@@ -153,22 +151,21 @@ exit
 
 ## 5. GitHub y el primer despliegue
 
-1. En **Settings → Secrets and variables → Actions** del repositorio `OssprO/cv`, crea estos **secrets**:
+1. **(en tu computadora, desde la carpeta del repositorio)** Crea los **secrets** del repositorio con `gh`. La llave se sube directo desde el archivo: copiarla y pegarla en la página suele romper sus saltos de línea, y el despliegue falla con `error in libcrypto`:
 
-   | Nombre               | Valor                                                                                        |
-   | -------------------- | -------------------------------------------------------------------------------------------- |
-   | `DEPLOY_HOST`        | `TU_IP`                                                                                      |
-   | `DEPLOY_USER`        | `deploy`                                                                                     |
-   | `DEPLOY_SSH_KEY`     | Todo el contenido de `~/.ssh/cv_deploy` (la privada, sin `.pub`), con sus líneas BEGIN y END |
-   | `DEPLOY_KNOWN_HOSTS` | La línea que imprimió `ssh-keyscan` en el paso 2                                             |
+   ```bash
+   gh secret set DEPLOY_SSH_KEY < ~/.ssh/cv_deploy
+   gh secret set DEPLOY_HOST --body 'TU_IP'
+   ssh-keyscan -t ed25519 TU_IP | gh secret set DEPLOY_KNOWN_HOSTS
+   ```
 
-   Si tu SSH no usa el puerto 22, crea también la **variable** `DEPLOY_PORT`.
+   El workflow entra como `deploy`, por el puerto 22, a `/opt/cv`. Si alguno es distinto en tu VPS, crea la **variable** que corresponda en **Settings → Secrets and variables → Actions → Variables**: `DEPLOY_USER`, `DEPLOY_PORT` o `DEPLOY_PATH`. Son variables y no secrets porque no son secretos, y así los logs no las tapan con `***`.
 
 2. Lleva esta fase a `main`: el PR a `develop` y luego uno de `develop` a `main`. Cuando CI pasa en `main`, el workflow **Deploy** corre solo. También puedes lanzarlo en **Actions → Deploy → Run workflow**, sobre `main`.
-3. **Las imágenes nacen privadas en GHCR**, así que el primer despliegue falla en `docker compose pull` con `denied`. Hazlas públicas: en tu perfil de GitHub, **Packages → cv-api → Package settings → Change visibility → Public**, y lo mismo con `cv-web`. El código ya es público y las imágenes no llevan datos ni secretos. Luego pulsa **Re-run failed jobs**.
-4. Cuando termina en verde, el CV corre con la base vacía: la página dice que no pudo cargar el CV. El paso 6 carga los datos.
+3. **Las imágenes nacen públicas en GHCR**, como el repositorio que las publica, así que el servidor las descarga sin iniciar sesión. Si alguna saliera privada, el despliegue falla en `docker compose pull` con `denied`: en tu perfil de GitHub, **Packages → cv-api → Package settings → Change visibility → Public**, y lo mismo con `cv-web`. Las imágenes no llevan datos ni secretos. Luego pulsa **Re-run failed jobs**.
+4. Cuando el paso «Deploy this commit» termina en verde, el CV corre con la base vacía: la página dice que no pudo cargar el CV. El paso 6 carga los datos.
 
-   El último paso del workflow, «Check the site», también falla mientras la base esté vacía. Vuelve a correrlo después del paso 6.
+   El último paso del workflow, «Check the site», falla con un 404 mientras la base esté vacía. Vuelve a correrlo (**Re-run failed jobs**) después del paso 6.
 
 ---
 
@@ -258,6 +255,12 @@ Son los de DepAdmin: un `pg_dump` cifrado con `restic` cada noche, en el VPS y e
    ./restore-test.sh           # termina con «restore-test: OK (… trabajos 24, freelances 20 …)»
    ```
 
+   Cuando todo salga bien, borra los respaldos sin cifrar que `deploy.sh` dejó antes de que hubiera `restic`. Traen el usuario del admin y su contraseña cifrada, y `backup.sh` ya no los limpia:
+
+   ```bash
+   shred -u /var/backups/cv/cv-*.dump
+   ```
+
 3. **(como deploy)** Programa el respaldo con `crontab -e`, a las 3:45, después del de DepAdmin:
 
    ```
@@ -307,8 +310,10 @@ Los comandos de esta sección se corren **como deploy** dentro de `/opt/cv`.
 | **502 Bad Gateway**                              | Los contenedores no están arriba (`docker compose ps`), o `WEB_PORT` no coincide con el `proxy_pass` del virtual host                      |
 | La página dice que no pudo cargar el CV          | Strapi no responde o la base está vacía: `docker compose logs --since 1h api`                                                              |
 | Strapi no arranca: «Missing settings: …»         | Falta una línea en `.env`; el mensaje dice cuál (paso 4)                                                                                   |
-| Deploy: `Permission denied (publickey)`          | `DEPLOY_SSH_KEY` o `DEPLOY_USER` están mal, o la llave pública no quedó en `/home/deploy/.ssh/authorized_keys`                             |
-| Deploy: `Host key verification failed`           | `DEPLOY_KNOWN_HOSTS` no corresponde al VPS: repite el `ssh-keyscan` del paso 2                                                             |
+| Deploy: `Load key …: error in libcrypto`         | El secret `DEPLOY_SSH_KEY` no es una llave válida, casi siempre por copiarla y pegarla. Súbela desde el archivo (paso 5.1)                 |
+| Deploy: `Permission denied (publickey)`          | `DEPLOY_SSH_KEY` o la variable `DEPLOY_USER` están mal, o la llave pública no quedó en `/home/deploy/.ssh/authorized_keys`                 |
+| Deploy: `sed: can't read .env`                   | El `.env` no está en `/opt/cv` (paso 4). Busca dónde quedó: `find /opt /home/deploy -maxdepth 3 -name .env`                                |
+| Deploy: `Host key verification failed`           | `DEPLOY_KNOWN_HOSTS` no corresponde al VPS: repite el `ssh-keyscan` del paso 5.1                                                           |
 | Deploy: `denied` al bajar las imágenes           | Los paquetes de GHCR son privados (paso 5.3)                                                                                               |
 | Deploy: `did not come up healthy`                | La salida del workflow trae los últimos logs de `api` y `web`. `deploy.sh` ya regresó a la versión anterior                                |
 | Muchos visitantes reciben 429                    | El virtual host no envía `X-Forwarded-For` (paso 3), y el límite cuenta a todos como una sola IP                                           |
