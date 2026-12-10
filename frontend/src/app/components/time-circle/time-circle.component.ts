@@ -1,4 +1,13 @@
-import { afterRenderEffect, Component, ElementRef, input, viewChild } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import {
+  afterRenderEffect,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { Period } from '../../data/cv.models';
 
@@ -8,6 +17,8 @@ const CENTER = CANVAS_SIZE / 2;
 const RADIO = CANVAS_SIZE / 2.075;
 const ADJUSTMENT = -40;
 const INITIAL_YEAR = 2005;
+/** The years' font: the page's own Open Sans (angular.json). */
+const YEAR_FONT = '400 20px "Open Sans"';
 
 const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
 
@@ -26,10 +37,26 @@ export class TimeCircleComponent {
   private readonly finalYear = new Date().getFullYear();
   private readonly gradosYear = GRADOS_APERTURA / (this.finalYear - INITIAL_YEAR + 1);
 
+  /**
+   * Whether the years' font is here. A canvas keeps the font it drew with: years drawn before
+   * Open Sans arrives would stay in the fallback font, so the circle is drawn again once it does.
+   */
+  private readonly fontLoaded = signal(false);
+
   constructor() {
+    // jsdom (the unit tests) has no FontFaceSet.
+    const fonts = inject(DOCUMENT).fonts as FontFaceSet | undefined;
+    fonts?.load(YEAR_FONT).then(
+      () => {
+        this.fontLoaded.set(true);
+      },
+      () => undefined, // Not loaded: the years stay in the fallback font.
+    );
+
     // Draws the whole circle again whenever the periods change (e.g. another language).
     afterRenderEffect({
       write: () => {
+        this.fontLoaded();
         const context = this.canvas().nativeElement.getContext('2d');
         if (!context) {
           return;
@@ -70,7 +97,7 @@ export class TimeCircleComponent {
 
       if (year % 2 === 1) {
         context.save();
-        context.font = '400 20px Open Sans';
+        context.font = YEAR_FONT;
         context.fillStyle = '#333333';
         context.textAlign = 'center';
         context.translate(x1, y1);
