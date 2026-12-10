@@ -13,17 +13,24 @@ interface Options {
 }
 
 /**
- * The page with its clock fixed, nothing loaded from other sites (the web font), and a check,
- * after each test, that it logged no errors and got no failed or 4xx/5xx responses.
+ * The page with its clock fixed, and a check, after each test, that it asked nothing of other
+ * sites, logged no errors (the CSP's refusals among them) and got no failed or 4xx/5xx
+ * responses.
  */
 export const test = base.extend<Options>({
   now: [TODAY, { option: true }],
   allowErrors: [false, { option: true }],
   page: async ({ page, now, allowErrors }, use) => {
     await page.clock.setFixedTime(new Date(now));
+    // The page asks nothing of other sites (its font is its own): any such request fails the
+    // test, even one that allows errors, and is never sent.
+    const external: string[] = [];
     await page.route(
       (url) => url.origin !== BASE_URL,
-      (route) => route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
+      (route) => {
+        external.push(route.request().url());
+        return route.abort();
+      },
     );
 
     const problems: string[] = [];
@@ -41,6 +48,7 @@ export const test = base.extend<Options>({
 
     await use(page);
 
+    expect(external).toEqual([]);
     if (!allowErrors) expect(problems).toEqual([]);
   },
 });

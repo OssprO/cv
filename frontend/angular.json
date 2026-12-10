@@ -28,7 +28,12 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"],
+            "styles": [
+              "@fontsource/open-sans/300.css",
+              "@fontsource/open-sans/400.css",
+              "@fontsource/open-sans/600.css",
+              "src/styles.scss"
+            ],
             "scripts": [],
             "stylePreprocessorOptions": {
               "includePaths": ["./node_modules/bootstrap/scss/bootstrap.scss"]
