@@ -117,6 +117,9 @@ importers:
       '@angular/platform-browser':
         specifier: ^22.3.2
         version: 22.3.2(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))
+      '@fontsource/open-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@ngx-translate/core':
         specifier: ^18.1.0
         version: 18.1.0(@angular/common@22.3.2(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.2(@angular/compiler@22.3.2)(rxjs@7.8.2))(rxjs@7.8.2)
@@ -1260,6 +1263,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource/open-sans@5.3.1':
+    resolution: {integrity: sha512-wlDkPKQM9qrD98W/7UfeAMv3fBcBX8WZo+EqhFK4ePRCvEAe1LELSz6KJ1UQYa44x9fTXMBOolQZ8lsGx4Q5Rw==}
 
   '@formatjs/ecma402-abstract@1.18.2':
     resolution: {integrity: sha512-+QoPW4csYALsQIl8GbN14igZzDbuwzcpWrku9nyMXlaqAlwRBgl5V+p0vWMGFqHOw37czNXaP/lEk4wbLgcmtA==}
@@ -10710,6 +10716,8 @@ snapshots:
       react-dom: 18.3.1(react@18.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource/open-sans@5.3.1': {}
 
   '@formatjs/ecma402-abstract@1.18.2':
     dependencies:

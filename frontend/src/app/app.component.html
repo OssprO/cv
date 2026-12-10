@@ -24,7 +24,7 @@
           <cv-freelance [freelance]="freelance" />
         }
         <p class="text-lvl1 title mb-4">{{ 'Educación' | translate }}</p>
-        <div class="row mt-2 mb-4" style="margin-left: -1.5rem">
+        <div class="schools row mt-2 mb-4">
           @for (school of cv.education; track school.documentId) {
             <cv-school [school]="school" />
           }

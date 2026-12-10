@@ -14,6 +14,12 @@ body {
   height: auto;
 }
 
+// Lines the schools up with the jobs above. A class, not a style attribute: the page's CSP
+// refuses those.
+.row.schools {
+  margin-left: -1.5rem;
+}
+
 h1,
 h4,
 h5 {

@@ -53,3 +53,25 @@ test('draws the same chart after switching languages back and forth', async ({ p
 
   await expect.poll(chart).toBe(first);
 });
+
+test('draws the years in Open Sans when the font arrives after the chart', async ({ page }) => {
+  // The CV's data is here long before the font: the chart is drawn first in the fallback font.
+  await page.route('**/media/*.woff2', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto('/');
+  await expect(page.locator('h1')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const chart = () =>
+    page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  const afterTheFont = await chart();
+
+  // Switching languages draws it again, with the font loaded by now: the same chart.
+  for (const locale of ['en-US', 'es-MX'] as const) {
+    const name = locale === 'en-US' ? 'English Version' : 'Versión en español';
+    await page.getByRole('button', { name }).click();
+    await expect(page.locator('h1')).toHaveText(PROFILE.name[locale]);
+  }
+  await expect.poll(chart).toBe(afterTheFont);
+});

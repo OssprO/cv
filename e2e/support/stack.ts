@@ -6,18 +6,19 @@ import { fileURLToPath } from 'node:url';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 
 import { ALLOWED_ORIGIN, API_PORT, API_URL, WEB_PORT } from './ports.ts';
-import { serveSite } from './web-server.ts';
+import { readSecurityHeaders, serveSite } from './web-server.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const backend = `${root}backend`;
 const site = `${root}frontend/dist/cv-osspro/browser`;
+const securityHeaders = `${root}infra/web/security-headers.conf`;
 
 const secret = () => randomBytes(32).toString('base64');
 
 /**
  * The site as it runs in production: PostgreSQL 18 seeded with the fixture CV, the built Strapi
  * started with `strapi start`, and the built page served by a small server that passes /api to
- * Strapi, as nginx does. Returns a function that tears it all down.
+ * Strapi and sends nginx's security headers, as nginx does. Returns a function that tears it all down.
  */
 export async function startStack(): Promise<() => Promise<void>> {
   for (const build of [`${backend}/dist/src/index.js`, `${site}/index.html`]) {
@@ -70,7 +71,12 @@ export async function startStack(): Promise<() => Promise<void>> {
       }),
     );
     await waitFor(`${API_URL}/_health`);
-    closeSite = await serveSite(site, API_URL, WEB_PORT);
+    closeSite = await serveSite(
+      site,
+      API_URL,
+      WEB_PORT,
+      await readSecurityHeaders(securityHeaders),
+    );
   } catch (error) {
     await stop();
     throw error;
