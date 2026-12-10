@@ -1,56 +1,105 @@
-name: Deploy CV to GitHub Pages
+name: Deploy
 
-# Paused while the project moves to the cv.osspro.site VPS (monorepo, deploy from main).
-# Only runs by hand from the Actions tab.
+# Publishes the images to GHCR and deploys them to the VPS (docs/DESPLIEGUE.md), after CI
+# passes on main, or by hand from the Actions tab. Each image is tagged with its commit.
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN
+# One deploy at a time, and never cancelled halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# Allow only one concurrent deployment
-concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  packages: write
 
 jobs:
-  build:
+  images:
+    # Only main is deployed, also when run by hand; and only a push, not a PR from main.
+    if: >
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      sha: ${{ steps.names.outputs.sha }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: '20'  # or your preferred Node version
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - id: names
+        name: Image names (GHCR wants them in lowercase) and the commit
         run: |
-          npm run build -- --configuration=production --base-href="https://osspro.github.io/${{ github.event.repository.name }}/"
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/cv" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with:
-          path: './dist/cv-osspro/browser'  # Adjust this path to match your Angular 18 output directory
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: api
+          push: true
+          tags: |
+            ${{ steps.names.outputs.image }}-api:${{ steps.names.outputs.sha }}
+            ${{ steps.names.outputs.image }}-api:latest
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: web
+          push: true
+          tags: |
+            ${{ steps.names.outputs.image }}-web:${{ steps.names.outputs.sha }}
+            ${{ steps.names.outputs.image }}-web:latest
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,scope=web,mode=max
 
   deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
+    needs: images
     runs-on: ubuntu-latest
+    # deploy.sh gives the pull 10 minutes and each start 5, plus a backup: room for a failed
+    # start and the way back to the previous version.
+    timeout-minutes: 25
+    environment:
+      name: production
+      url: https://cv.osspro.site
+    env:
+      SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+      SSH_USER: ${{ secrets.DEPLOY_USER }}
+      SSH_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+      APP_DIR: ${{ vars.DEPLOY_PATH || '/opt/cv' }}
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.images.outputs.sha }}
+      - name: Key and known host of the VPS
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+      - name: Copy the compose file and the scripts
+        run: >
+          scp -p -i ~/.ssh/deploy_key -P "$SSH_PORT"
+          infra/docker-compose.yml infra/deploy.sh infra/backup.sh infra/restore-test.sh "$SSH_USER@$SSH_HOST:$APP_DIR/"
+      - name: Deploy this commit
+        run: ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "$APP_DIR/deploy.sh ${{ needs.images.outputs.sha }}"
+      # The page answers through the VPS's nginx, with its CSP, and the API with the CV.
+      - name: Check the site
+        run: |
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 3 -o /dev/null -D headers.txt https://cv.osspro.site/
+          grep -qi '^content-security-policy:' headers.txt
+          curl -fsS https://cv.osspro.site/api/profile | grep -q '"data"'

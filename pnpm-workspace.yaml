@@ -1,0 +1,59 @@
+packages:
+  - frontend
+  - backend
+  - e2e
+
+# pnpm blocks dependency build scripts unless they are listed here (supply-chain safety).
+allowBuilds:
+  # None is needed: they only verify or repair native binaries that already arrive
+  # through optionalDependencies, print notices, or build the optional native add-ons of
+  # Testcontainers' SSH transport (e2e), which the local Docker socket does not use.
+  '@parcel/watcher': false
+  '@swc/core': false
+  core-js: false
+  core-js-pure: false
+  cpu-features: false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+  protobufjs: false
+  sharp: false
+  ssh2: false
+
+# Advisories accepted after checking how they reach production (pnpm audit --prod, the
+# audit job in CI; docs/adr/0003-despliegue-en-el-vps.md, «Riesgos aceptados»). Each comes
+# with a Strapi release that pins the vulnerable major: drop the entries once Strapi moves on.
+auditConfig:
+  ignoreGhsas:
+    # tar 7: loaded only by Strapi's file source for `strapi import` (data-transfer) and by
+    # the Strapi Cloud CLI, neither used here; the server never unpacks an archive from a
+    # request (the remote transfer streams entities, without tar).
+    - GHSA-25mm-r35j-6hgm
+    - GHSA-343g-5v7x-x325
+    - GHSA-3wwj-8j6r-q339
+    - GHSA-4pf9-5fpx-xmr6
+    - GHSA-5qxq-cgm8-6j7r
+    - GHSA-6wwr-g865-f46r
+    - GHSA-72fp-85cc-g945
+    - GHSA-7c32-79xj-j3jp
+    - GHSA-9239-v992-p74f
+    - GHSA-98v3-7xjr-fg83
+    - GHSA-9hmx-4f52-v64x
+    - GHSA-ffhw-4r4q-5cwv
+    - GHSA-gvrf-jx37-rjv5
+    - GHSA-hqgx-p3r3-2cfg
+    - GHSA-jmj2-9c5q-vw73
+    - GHSA-mhqm-9wj8-w7r4
+    - GHSA-mpg7-vg3p-wc3m
+    - GHSA-ph3c-p786-j4rp
+    - GHSA-qv2w-fc3h-pm27
+    - GHSA-rgjp-p5j7-w36x
+    - GHSA-wpwg-r92p-fjjh
+    - GHSA-xm6h-2993-3ch9
+    # react-router 6 (Strapi's admin panel, in the browser): a ReDoS in route matching, in the
+    # admin only, which is reached through an SSH tunnel.
+    - GHSA-x8j4-g9rr-8j87
+    # zod 3 (koa-body, Strapi's body parser): validates only koa-body's own options, the
+    # server's configuration, never what a request sends; and nginx lets only GET reach the
+    # API.
+    - GHSA-mrhx-c7xc-m3w5

@@ -1,0 +1,20 @@
+{
+  "i18n_button": "Versión en español",
+  "en-US": "English",
+  "es-MX": "Spanish",
+  "Descargar": "Download",
+  "Experiencia Laboral": "Career History",
+  "Freelance": "Freelance / Personal Projects",
+  "Educación": "Education",
+  "Edad": "{{value}} years old",
+  "Cedula": "Certificate {{value}}",
+  "PROFICIENT": "Proficient",
+  "NATIVE": "Native",
+  "Cargando": "Loading…",
+  "ErrorCarga": "The CV could not be loaded.",
+  "ErrorCambio": "The English version could not be loaded.",
+  "Reintentar": "Try again",
+  "Idiomas": "Languages",
+  "BASIC": "Basic",
+  "CONVERSATIONAL": "Conversational"
+}

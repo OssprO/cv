@@ -1,0 +1,69 @@
+<div class="container-xxl px-4">
+  @if (cv(); as cv) {
+    @if (failed()) {
+      <div
+        class="alert alert-warning d-flex align-items-center mt-3 mb-0 d-print-none"
+        role="alert"
+      >
+        {{ 'ErrorCambio' | translate }}
+        <button type="button" class="btn btn-link btn-sm" (click)="reload()">
+          {{ 'Reintentar' | translate }}
+        </button>
+      </div>
+    }
+    <div class="row">
+      <div class="col-career col-12 col-md-8 py-5">
+        <cv-header [profile]="cv.profile" [locale]="locale()" (languageToggle)="toggleLanguage()" />
+        <p class="text-lvl1 mb-4">{{ cv.profile.summary }}</p>
+        <p class="text-lvl1 title mb-4">{{ 'Experiencia Laboral' | translate }}</p>
+        @for (job of cv.jobs; track job.documentId) {
+          <cv-job [job]="job" [locale]="locale()" />
+        }
+        <p class="text-lvl1 title mb-4">{{ 'Freelance' | translate }}</p>
+        @for (freelance of cv.freelances; track freelance.documentId) {
+          <cv-freelance [freelance]="freelance" />
+        }
+        <p class="text-lvl1 title mb-4">{{ 'Educación' | translate }}</p>
+        <div class="schools row mt-2 mb-4">
+          @for (school of cv.education; track school.documentId) {
+            <cv-school [school]="school" />
+          }
+        </div>
+      </div>
+      <div class="col-stats col-12 col-md-4 py-5 bg-light d-print-none">
+        <cv-time-circle [education]="cv.education" [freelances]="cv.freelances" [jobs]="cv.jobs" />
+        <br />
+        <br />
+        <p class="text-lvl2">{{ cv.profile.aboutme }}</p>
+        <br />
+        <p class="text-lvl1 title">{{ 'Idiomas' | translate }}</p>
+        @for (lang of cv.profile.languages; track lang.id) {
+          <p class="text-lvl2">
+            <strong>{{ lang.language | translate }}</strong>: {{ lang.level | translate }}
+          </p>
+        }
+        <br />
+        @for (group of cv.skills; track group.documentId) {
+          <div class="mb-4">
+            <p class="text-lvl1 title">{{ group.name }}</p>
+            @for (skill of group.skills; track skill.id) {
+              <cv-skill [skill]="skill" />
+            }
+          </div>
+        }
+      </div>
+    </div>
+  } @else if (failed()) {
+    <div class="alert alert-danger d-flex align-items-center my-5" role="alert">
+      {{ 'ErrorCarga' | translate }}
+      <button type="button" class="btn btn-link" (click)="reload()">
+        {{ 'Reintentar' | translate }}
+      </button>
+    </div>
+  } @else {
+    <div class="d-flex justify-content-center py-5" role="status">
+      <div class="spinner-border text-secondary" aria-hidden="true"></div>
+      <span class="visually-hidden">{{ 'Cargando' | translate }}</span>
+    </div>
+  }
+</div>
