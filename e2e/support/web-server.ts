@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
@@ -11,27 +12,47 @@ const TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
   '.pdf': 'application/pdf',
   '.txt': 'text/plain; charset=utf-8',
 };
 
 /**
+ * The headers nginx adds to the page's files, read from its own config: each
+ * `add_header Name "value" always;` line, with `$request_id` (the CSP nonce) left to fill in.
+ */
+export async function readSecurityHeaders(path: string): Promise<[string, string][]> {
+  const config = await readFile(path, 'utf8');
+  return [...config.matchAll(/^add_header\s+(\S+)\s+"([^"]*)"\s+always;$/gm)].map(
+    ([, name = '', value = '']) => [name, value],
+  );
+}
+
+/**
  * Serves the built page and passes /api to Strapi, as nginx will in production. Paths that are
- * not files get index.html. Resolves to a function that closes it.
+ * not files get index.html. The page's files carry nginx's security headers, with a new nonce
+ * on every request, written into index.html where the build left CSP_NONCE, as nginx does.
+ * Resolves to a function that closes it.
  */
 export async function serveSite(
   root: string,
   apiUrl: string,
   port: number,
+  headers: readonly [string, string][],
 ): Promise<() => Promise<void>> {
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://site');
+    const nonce = randomBytes(16).toString('hex');
     const reply = url.pathname.startsWith('/api/')
       ? proxy(`${apiUrl}${url.pathname}${url.search}`, request.method ?? 'GET')
-      : file(root, url.pathname);
+      : file(root, url.pathname, nonce).then((answer) => ({
+          ...answer,
+          headers: headers.map(([name, value]) => [name, value.replaceAll('$request_id', nonce)]),
+        }));
     reply
-      .then(({ status, type, body }) => {
-        response.writeHead(status, type ? { 'content-type': type } : {}).end(body);
+      .then(({ status, type, body, headers: extra = [] }) => {
+        response.writeHead(status, [...(type ? [['content-type', type]] : []), ...extra].flat());
+        response.end(body);
       })
       .catch((error: unknown) => {
         response.writeHead(502).end(String(error));
@@ -51,6 +72,7 @@ interface Reply {
   status: number;
   type: string | null;
   body: Buffer;
+  headers?: string[][];
 }
 
 async function proxy(target: string, method: string): Promise<Reply> {
@@ -62,18 +84,20 @@ async function proxy(target: string, method: string): Promise<Reply> {
   };
 }
 
-async function file(root: string, pathname: string): Promise<Reply> {
-  const path = join(root, normalize(decodeURIComponent(pathname)));
-  if (path.startsWith(root) && extname(path)) {
-    try {
-      return { status: 200, type: TYPES[extname(path)] ?? null, body: await readFile(path) };
-    } catch {
-      return { status: 404, type: null, body: Buffer.alloc(0) };
-    }
+async function file(root: string, pathname: string, nonce: string): Promise<Reply> {
+  const requested = join(root, normalize(decodeURIComponent(pathname)));
+  const path =
+    requested.startsWith(root) && extname(requested) ? requested : join(root, 'index.html');
+  const type = TYPES[extname(path)] ?? null;
+  let body: Buffer;
+  try {
+    body = await readFile(path);
+  } catch {
+    return { status: 404, type: null, body: Buffer.alloc(0) };
   }
-  return {
-    status: 200,
-    type: TYPES['.html'] ?? null,
-    body: await readFile(join(root, 'index.html')),
-  };
+  // The nonce goes into the HTML only, as nginx's sub_filter does.
+  if (extname(path) === '.html') {
+    body = Buffer.from(body.toString('utf8').replaceAll('CSP_NONCE', nonce));
+  }
+  return { status: 200, type, body };
 }
