@@ -1,0 +1,39 @@
+name: Pages redirect
+
+# osspro.github.io/cv only sends visitors on to cv.osspro.site, where the CV now lives.
+# GitHub Pages cannot answer with a 301, so the page redirects with a meta refresh and names
+# the new address as canonical, which search engines take as a permanent move.
+on:
+  push:
+    branches: [main]
+    paths:
+      - infra/pages-redirect/**
+      - .github/workflows/pages-redirect.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      # Pages answers any unknown path with 404.html: an old deep link redirects too.
+      - name: Every old address lands on the redirect
+        run: cp infra/pages-redirect/index.html infra/pages-redirect/404.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: infra/pages-redirect
+      - id: deployment
+        uses: actions/deploy-pages@v5
