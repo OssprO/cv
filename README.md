@@ -5,7 +5,7 @@ Currículum en línea en [cv.osspro.site](https://cv.osspro.site), en español e
 - `frontend/`: la página, en Angular (`@cv/frontend`).
 - `backend/`: el contenido, en Strapi 5 con PostgreSQL (`@cv/backend`). Su admin no es público: se entra por un túnel SSH.
 - `e2e/`: pruebas de navegador y de la API con Playwright, contra el build, Strapi en producción y una base de datos sembrada con un CV ficticio.
-- `infra/`: la base de datos de desarrollo y, más adelante, el despliegue en el VPS.
+- `infra/`: la base de datos de desarrollo y la producción: las imágenes (`Dockerfile`), el compose, el nginx de la página y los scripts de despliegue y respaldo. Cómo se publica: [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 - Decisiones técnicas: [`docs/adr/`](docs/adr/)
 
 ## Requisitos
@@ -51,6 +51,17 @@ pnpm_config_filter=@cv/frontend pnpm exec ng update @angular/core@N @angular/cli
 ```
 
 `pnpm_config_filter` es necesario: en un workspace, `pnpm list` (pnpm 11) devuelve primero la raíz y la CLI de Angular solo lee ese primer proyecto, así que sin el filtro responde «Package '@angular/core' is not a dependency» y no actualiza nada. Revisa después que TypeScript quede en el rango que pide `@angular/compiler-cli`.
+
+## Producción
+
+Cada cambio que llega a `main` y pasa CI se despliega solo en el VPS ([ADR-0003](docs/adr/0003-despliegue-en-el-vps.md)). La página se sirve con una CSP estricta (`infra/web/security-headers.conf`), que también aplica el servidor de las pruebas e2e: un script o estilo en línea sin el nonce las hace fallar. El admin de Strapi se usa por un túnel SSH ([`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md), paso 9).
+
+Para probar las imágenes en local:
+
+```bash
+docker build --target api -t cv-api:local .
+docker build --target web -t cv-web:local .
+```
 
 ## Convenciones
 
