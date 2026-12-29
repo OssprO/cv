@@ -261,10 +261,10 @@ Son los de DepAdmin: un `pg_dump` cifrado con `restic` cada noche, en el VPS y e
    shred -u /var/backups/cv/cv-*.dump
    ```
 
-3. **(como deploy)** Programa el respaldo con `crontab -e`, a las 3:45, después del de DepAdmin:
+3. **(como deploy)** Programa el respaldo con `crontab -e`, a las 4:00, después de los de DepAdmin y Meditorio:
 
    ```
-   45 3 * * * /opt/cv/backup.sh >> /var/backups/cv/backup.log 2>&1
+   0 4 * * * /opt/cv/backup.sh >> /var/backups/cv/backup.log 2>&1
    ```
 
 4. En healthchecks.io aparecen solas `cv-backup` (al primer respaldo) y `cv-restore-test`. Cambia la de `cv-restore-test` a un periodo de **90 días** y 7 de gracia: te recordará probar la restauración cada tres meses.

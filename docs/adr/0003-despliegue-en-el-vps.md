@@ -40,7 +40,7 @@ La página estaba en GitHub Pages y la API en App Engine, que ya se apagó. El d
 
 `pnpm audit --prod --audit-level high` corre en CI. Estos avisos se ignoran en `auditConfig.ignoreGhsas` de `pnpm-workspace.yaml` porque vienen de Strapi, que fija la versión vulnerable, y no llegan a lo que se expone:
 
-- **`tar` 7** (22 avisos): solo lo cargan el importador de archivos de `strapi import` y la CLI de Strapi Cloud, que aquí no se usan. El servidor nunca descomprime un archivo de una petición; la transferencia remota manda registros, no archivos `.tar`.
+- **`domutils` 2** (2 avisos): solo lo carga `html-webpack-plugin`, para mostrar errores al compilar el admin con webpack. Aquí el admin se compila con Vite, y el servidor no carga ninguno de los dos.
 - **`react-router` 6** (un ReDoS): está en el admin, en el navegador, y al admin solo se llega por el túnel.
 - **`zod` 3** (en `koa-body`): solo valida las opciones de `koa-body`, que son la configuración del servidor, nunca lo que manda una petición. Además, nginx solo deja pasar `GET` a la API.
 
